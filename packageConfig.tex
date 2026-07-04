@@ -32,6 +32,9 @@
 %Referências de figuras
 \usepackage{graphicx}
 \usepackage[export]{adjustbox}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 %Colocar subfiguras
 \usepackage{caption}
@@ -107,7 +110,7 @@
     showstringspaces=false,
     showtabs=false,                  
     tabsize=2,
-    % Lista de keywords para o seu pseudocódigo
+    % Lista de keywords para pseudocódigo
     morekeywords={ALGORITMO, DADOS, ENTRADA, PARAMETROS, SE, ENTÃO, SENÃO, FIM, PARA, ATÉ, SAIR, DO, CICLO, FUNCAO, RETORNAR, VERIFICAR_DUCTILIDADE, MAX, Otimizar_Armadura_Viga, Dimensionar_Viga_com_Recalculo, Calcular_Resistencias, Calcular_Momento_Reduzido, Calcular_Area_Aco, Extrair_Diametro, Calcular_Armadura_Minima, Dimensionar_Pilar_com_Esbelteza, Obter_Coeficiente_Beta, Calcular_Esbelteza, Calcular_Esbelteza_Limite, Calcular_Momento_Segunda_Ordem, Dimensionar_Secção_Rigoroso, Calcular_Armadura_Minima_Pilar, Otimizar_Armadura_Pilar, Dimensionar_Sapata_com_Dupla_Iteracao, Converter_Esforcos_Servico, Estimar_Dimensoes_Iniciais, Estimar_Peso_Proprio, Calcular_Tensoes_Solo, Arredondar_Superior, Calcular_Esforco_Puncoamento, Calcular_Resistencia_Puncoamento, Calcular_Armaduras_Flexao, Otimizar_Armadura_Sapata, Otimização, Armadura, Construtiva, Barras, Discretas, Metro, Obter_Area, ARREDONDAR_CIMA, Verificar_Espacamento, Encontrar_Menor_Area}
 }
 % --- FIM DOS ESTILOS DE CÓDIGO ---
@@ -141,14 +144,6 @@
 \renewcommand{\lstlistingname}{Listagem}
 \renewcommand{\lstlistlistingname}{ÍNDICE DE LISTAGENS}
 
-%\addto\captionsportuguese{\renewcommand{\lstlistingname}{Listagem}} 
-
-
-% As linhas seguintes foram movidas para o main.tex para os links funcionarem
-% \addcontentsline{toc}{section}{ÍNDICE DE TABELAS}
-% \addcontentsline{toc}{section}{ÍNDICE DE FIGURAS}
-% \addcontentsline{toc}{section}{LISTA DE SIGLAS/ABREVIATURAS}
-% \addcontentsline{toc}{section}{LISTA DE SÍMBOLOS}
 
 % --- INÍCIO: PACOTE DE HYPERLINKS (DEVE SER DOS ÚLTIMOS A CARREGAR) ---
 \usepackage[

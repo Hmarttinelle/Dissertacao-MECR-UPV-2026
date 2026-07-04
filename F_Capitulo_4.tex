@@ -1,10 +1,8 @@
-%Nas secções seguintes apresentam-se os algoritmos que implementam os modelos teóricos enunciados no capítulo anterior \cite{EN1992,CachimPreEforco}. Os algoritmos escritos em pseudocódigo pretendem representar uma maneira simples de como fazer a implementação dos modelos teóricos para uma linguagem de programação qualquer. Porém, no trabalho desenvolvido estes são escritos em  Python, integrados na framework web Django, para possibilitar o alojamento da aplicação num servidor e tornando-a, assim, acessível a toda a comunidade científica e académica.
 
 Este capítulo apresenta os algoritmos computacionais derivados dos modelos teóricos do Capítulo 3. 
 Cada algoritmo é expresso em pseudocódigo, destacando as iterações de refinamento, verificações normativas e otimização construtiva \cite{EN1992,CachimPreEforco}.
 
 \subsection{Algoritmo para o dimensionamento de vigas em flexão simples}
-%O algoritmo listado em Listing \ref{alg:viga}, descreve o procedimento implementado num módulo Django de nome \texttt{viga\_service.py}. Diferente de um cálculo manual simplificado, o programa executa uma iteração de refinamento. Inicialmente, iteração 1, assume-se um diâmetro para uma armadura para estimar a altura útil $d_1$. Após calcular a armadura necessária, o sistema verifica qual o diâmetro comercial ótimo para essa área. Se este diâmetro real diferir do assumido, o sistema recalcula tudo, iteração 2, com a altura útil corrigida $d_2$, eliminando erros de estimativa.
 O algoritmo \texttt{viga\_service.py} implementa a iteração de refinamento da altura útil $d$, eliminando erros de estimativa.
 
 \begin{lstlisting}[style=PseudoStyle, basicstyle=\ttfamily\normalsize, caption={Dimensionamento de uma viga à flexão simples (viga\_service.py)}, label={alg:viga}]

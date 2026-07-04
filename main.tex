@@ -1,4 +1,4 @@
-\documentclass[10pt]{article}
+\documentclass[a4paper,12pt]{article}
 
 % Carrega as configurações (margens, pacotes, bibliografia)
 \input{packageConfig} 
@@ -13,29 +13,25 @@
 % --- CAPA PROVISÓRIA ---
 
 % --- PRÉ-TEXTUAIS ---
-
+\pagenumbering{roman}
 \newpage
 \phantomsection
 \section*{DEDICATÓRIA}
-\addcontentsline{toc}{section}{DEDICATÓRIA}
 \input{A_Dedicatoria}
 
 \newpage
 \phantomsection
 \section*{AGRADECIMENTOS}
-\addcontentsline{toc}{section}{AGRADECIMENTOS}
 \input{B_Agradecimentos}
 
 \newpage
 \phantomsection
 \section*{RESUMO}
-\addcontentsline{toc}{section}{RESUMO}
 \input{C_Resumo}
 
 \newpage
 \phantomsection
 \section*{ABSTRACT}
-\addcontentsline{toc}{section}{ABSTRACT}
 \input{D_Abstract}
 
 % --- ÍNDICES ---
@@ -44,12 +40,18 @@
 \tableofcontents
 
 \newpage
+\phantomsection
+\addcontentsline{toc}{section}{ÍNDICE DE TABELAS}
 \listoftables
 
 \newpage
+\phantomsection
+\addcontentsline{toc}{section}{ÍNDICE DE FIGURAS}
 \listoffigures
 
 \newpage
+\phantomsection
+\addcontentsline{toc}{section}{ÍNDICE DE LISTAGENS}
 \lstlistoflistings
 
 \hypersetup{linkcolor=blue} % <-- Volta a colocar os restantes links a azul para o resto do texto
@@ -77,6 +79,8 @@
 % Capítulo 2
 \newpage
 \section{ESTADO DA ARTE}
+\input{command_DiagramaBetao}
+\input{command_DiagramaAco}
 \input{F_Capitulo_2}
 
 % Capítulo 3

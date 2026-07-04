@@ -14,11 +14,142 @@ Para complementar esta verificação automática, foram selecionados três casos
 
 \subsection{Casos de Teste e Resultados}
 
+\subsubsection{Viga simplesmente armada - Dimensionamento}
+ Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{260}{mm}$ e altura útil $d = \SI{440}{mm}$, sujeita a um momento fletor positivo de $M_{Ed} = \SI{185}{kNm}$, \cite{Mosley}.\\
+
+Pela equação (\ref{eq:resolventeAs}),
+\begin{equation}\label{eq:probl1_As}
+ \begin{aligned}
+    &A_s = \frac{434783 \times 0.44 - \sqrt{(434783 \times 0.44)^2 - 2 \times 185 \times 434783 ^2  /(0.26\times 16667)}}{434783^2  /(0.26\times 16667)}\\
+    &= \SI{11.07}{cm^2}
+\end{aligned}
+\end{equation}
+
+Pela equação (\ref{eq:X}),
+\begin{equation}
+    \frac{X}{d} = 1.235 \times \frac{0.001107}{0.26 \times 0.44} \times \frac{434783}{16667} = 0.312 < 0.45
+\end{equation}
+satisfazendo assim a inequação (\ref{eq:ductilidade}).
+
+\subsubsection{Viga simplesmente armada - Momento resistente}
+Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{300}{mm}$ e altura útil $d = \SI{520}{mm}$, com uma área de aço positiva de $A_s = \SI{14.7}{cm^2}$,  \cite{Mosley}.\\
+
+Pela equação (\ref{eq:momenResit2As}),
+\begin{equation}\label{eq:probl1_As}
+ \begin{aligned}
+    &M_{Rd} = 434783 \times 0.00147 \times 0.52 - \frac{1}{2} \times \frac{0.00147^2 \times 434783^2}{0.3 \times 16667}\\
+    &= \SI{291.5}{kNm}
+\end{aligned}
+\end{equation}
+Pela equação (\ref{eq:XR}),
+\begin{equation}
+    \frac{X}{d} = \frac{1}{0.8} \times \frac{0.00147}{0.3 \times 0.52} \times  \frac{434783}{16667}= 0.307 < 0.45
+\end{equation}
+satisfazendo assim a inequação (\ref{eq:ductilidade}).
+
+\subsubsection{Viga duplamente armada - Dimensionamento}
+Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{260}{mm}$, altura útil $d = \SI{440}{mm}$ e $a = \SI{50}{mm}$, sujeita a um momento fletor positivo de $M_{Ed} = \SI{285}{kNm}$,  \cite{Mosley}.\\
+
+Determinando o valor de $M_{lim}$ da equação (\ref{eq:MLimite}) vem,
+\begin{equation}
+    M_{lim} = 0.2952 \times 16667 \times 0.26 \times 0.44^2 = \SI{247.7}{kNm} < M_{Ed}
+\end{equation}
+pelo que a secção requer armadura de compressão. Pelas equações (\ref{eq:AsNegativoAreasAsc}) e (\ref{eq:AsNegativoAreasAst}), com 
+\begin{equation}
+    z_{lim} = 0.82 \times 0.44 = \SI{0.361}{m}
+\end{equation}
+vem,
+\begin{equation}
+    A_{sc} = \frac{285 - 247.7}{(0.44-0.05) \times 434783} = \SI{2.2}{cm^2}
+\end{equation}
+e
+\begin{equation}
+    A_{st} = \frac{M_{lim}}{z_{lim} \times 434783} + 0.00022 = \SI{18}{cm^2}
+\end{equation}
+\subsubsection{Viga duplamente armada - Momento resistente}
+Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{280}{mm}$ e altura útil $d = \SI{510}{mm}$ e $a = \SI{50}{mm}$ com uma área de aço positiva de $A_{st} = \SI{24.1}{cm^2}$ e negativa de $A_{sc} = \SI{6.28}{cm^2}$,  \cite{Mosley}..\\
+
+Pelas inequações (\ref{eq:AsInfLimiteCedencia}) e (\ref{eq:AsSupLimiteCedencia}) verificam-se os limites de cedência,
+\begin{equation}
+    \frac{X}{d} = \frac{0.208}{0.51} = 0.408 < 0.668
+\end{equation}
+e
+\begin{equation}
+    \frac{a}{X} = \frac{0.05}{0.208} = 0.240 < 0.503
+\end{equation}
+com
+\begin{equation}
+    X = (0.00241 - 0.000628) \times \frac{1}{0.8 \times 0.28} \times \frac{434783}{16667} = \SI{0.208}{m}
+\end{equation}
+Como os limites são satisfeitos, quer dizer que ambas as armaduras apresentam uma extensão superior à tensão de cedência. Assim, da segunda equação (\ref{eq:AsNegativoSistema}) vem
+\begin{equation}
+    \begin{aligned}
+         &M_{Ed} = 434783 \times (0.00241\times(0.51-0.208) + 0.000628\times(0.208-0.05)) + \\ 
+    &+ 16667\times0.8\times 0.208\times 0.28 \times (0.6 \times 0.208)= \\
+    & = \SI{456.4}{kNm}
+    \end{aligned}
+\end{equation}
+\subsubsection{Pilar - Dimensionamento}
+Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de altura $h = \SI{400}{mm}$, de largura $b = \SI{300}{mm}$ e alturas úteis $d = \SI{340}{mm}$ e $a = \SI{80}{mm}$, sujeita a um momento fletor de $M_{Ed} = \SI{230}{kNm}$ e um esforço axial de compressão de $N_{Ed} = \SI{1100}{kN}$,  \cite{Mosley}. Determinar as áreas de aço inferior e superior da secção do pilar.\\
+
+Seguindo o método indicado na subsecção \ref{sec:MN}:
+\begin{enumerate}
+  \item Determina-se a excentricidade do sistema de forças equivalente\\
+  \begin{equation}
+      e = \frac{1100}{230} = \SI{209}{mm}
+  \end{equation}
+  \item Prescrevem-se valores para $X$ de \SI{110}{} a \SI{300}{mm} de \SI{10}{} em \SI{10}{mm}
+  \item Determinam-se os valores das extensões em ambas as armaduras. Exemplificando para a iteração de $X = \SI{190}{mm}$ \\
+  \begin{equation}
+       \begin{aligned}
+            &\varepsilon_{sc} = 0.0035 \left(1 - \frac{0.08}{0.19}\right) = 0.00203 < 0.00217\\
+            &\varepsilon_{st} = 0.0035 \left(\frac{0.34}{0.19}-1\right) = 0.00276 > 0.00217
+        \end{aligned}
+  \end{equation}
+  \item Determinam-se os valores das tensões $\sigma_{sc}$ e $\sigma_{st}$. Exemplificando para a mesma iteração
+  \begin{equation}
+       \begin{aligned}
+            &\sigma_{sc} = 200000 \times 0.00203 = \SI{405.3}{MPa}\\
+            &\sigma_{st} = \SI{434.8}{MPa}
+        \end{aligned}
+  \end{equation}
+  \item Corrige-se o valor de $\sigma_{sc}$ para ter em conta a área de betão no lugar das armaduras
+  \begin{equation}
+      \sigma_{sc} = 405.3 - 16.7 = \SI{388.6}{MPa}
+  \end{equation}
+  \item Determina-se a área de aço da armadura superior. Para a iteração em análise\\
+  \begin{equation}
+    \begin{aligned}
+      &A_{sc} = \frac{1100 (0.209 + 0.34 - 0.4/2) - 16666.7 \cdot 0.3 \cdot 0.8 \cdot 0.19 (0.34-0.4\cdot0.19)}{388596.5 \cdot(0.34-0.08)} \\
+      &= \SI{18.1}{cm^2}
+    \end{aligned}
+  \end{equation}
+  \item Determina-se a área de aço da armadura inferior. Para a mesma iteração
+  \begin{equation}
+    \begin{aligned}
+      &A_{st} = \frac{16666.7 \cdot 0.3 \cdot 0.8 \cdot 0.19 + 388596.5 \cdot 0.00181 - 1100}{434782.6}\\
+      &=\SI{8.4}{cm^2}
+    \end{aligned}
+  \end{equation}
+  \item Determinar a soma das áreas 
+  \begin{equation}
+      A_{s,Total} = 18.1 + 8.4 = \SI{26.5}{cm^2}
+  \end{equation}
+\end{enumerate}
+Repetindo o método, passos 2 a 8, para o intervalo de valores de $X$ indicado anteriormente obtem-se um valor ótimo de $A_{s} = \SI{24.6}{cm^2}$ para $X = \SI{210}{mm}$. As restantes iterações apresentam-se na figura \ref{fig:AsTotal_M-N}. 
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[scale=0.8, angle=0]{Figuras/AsTotal_M-N.png}
+    \caption{Soluções do método para o cálculo de áreas de aço $A_{s,Total}$ em função da profundidade do eixo neutro $X$ }
+    \label{fig:AsTotal_M-N}
+\end{figure}
+
+
 \subsubsection{Validação da viga}
 
 A validação do módulo de vigas foi realizada com base num caso de flexão simples em secção retangular, comparando a solução produzida pela aplicação com a resolução de referência apresentada por Goodchild et al. \cite{Goodchild} e com o relatório interno da aplicação. O objetivo principal desta validação é confirmar a correção do cálculo da altura útil, do momento reduzido, da área de armadura necessária e da solução construtiva final adotada.
 
-\paragraph{Enunciado do caso de validação}
+\subsubsubsection{Enunciado do caso de validação}
 
 Considere-se a secção de apoio intermédio de uma viga contínua de betão armado, de secção retangular com largura \(b = 300\ \text{mm}\) e altura total \(h = 450\ \text{mm}\). O momento fletor de cálculo atuante é \(M_{Ed} = 193.8\ \text{kNm}\). Os materiais adotados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=35\ \text{mm}\). A Figura~\ref{fig:viga_validacao} apresenta a geometria simplificada da secção analisada.
 
@@ -33,7 +164,7 @@ Considere-se a secção de apoio intermédio de uma viga contínua de betão arm
 \label{fig:viga_validacao}
 \end{figure}
 
-\paragraph{Resolução segundo Goodchild et al.}
+\subsubsubsection{Resolução}
 
 Segundo o Exemplo 4.1 de Goodchild et al.~\cite{Goodchild}, o procedimento manual recorre inicialmente a simplificações para avaliar as dimensões exigidas:
 
@@ -71,7 +202,7 @@ Garantindo a verificação das disposições mínimas do Eurocódigo, resulta:
 
 A solução adotada na referência é \(3\phi25\), correspondente a \(14.73\ \text{cm}^2\), valor superior ao requerido.
 
-\paragraph{Resolução pela aplicação desenvolvida}
+\subsubsubsection{Resolução pela aplicação}
 
 Na aplicação, o cálculo é realizado de forma iterativa. Numa primeira iteração, assume-se \(\phi_{est}=8\ \text{mm}\) para os estribos e \(\phi_{long}=16\ \text{mm}\), resultando:
 \begin{equation}
@@ -141,7 +272,7 @@ Armadura adotada & \(3\phi25\) & \(2\phi10 + 4\phi20\) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Comparação dos resultados}
+\subsubsubsection{Comparação dos resultados}
 Os resultados revelam uma concordância muito satisfatória entre ambas as abordagens. A diferença principal resulta do facto de a aplicação recalcular explicitamente a altura útil e o braço mecânico com base na solução efetivamente adotada, enquanto a resolução de referência usa simplificações de pré-dimensionamento mais diretas.
 Ainda assim, a área de armadura final obtida pela aplicação mantém-se muito próxima da referência e confirma a consistência do algoritmo implementado.
 
@@ -149,7 +280,7 @@ Ainda assim, a área de armadura final obtida pela aplicação mantém-se muito 
 
 A validação do módulo de pilares foi realizada com base no Exemplo 5.1 de Goodchild et al. \cite{Goodchild}, correspondente a um pilar de bordo sujeito a esforço axial elevado e momentos de extremidade opostos. Este caso é particularmente relevante porque permite testar a verificação de esbelteza, a consideração dos efeitos de segunda ordem e o dimensionamento da armadura longitudinal em flexão composta reta.
 
-\paragraph{Enunciado do caso de validação}
+\subsubsubsection{Enunciado do caso de validação}
 
 Considere-se um pilar com secção quadrada \(300 \times 300\ \text{mm}\), comprimento real \(l = 3.75\ \text{m}\), ligação encastrada no topo e articulada na base. O esforço axial de cálculo é \(N_{Ed}=1620\ \text{kN}\) e o momento fletor de primeira ordem considerado na aplicação é \(M_{0Ed}=51.4\ \text{kNm}\). Os materiais adotados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=25\ \text{mm}\). A Figura~\ref{fig:pilar_validacao} representa o esquema simplificado do elemento.
 
@@ -172,7 +303,7 @@ Considere-se um pilar com secção quadrada \(300 \times 300\ \text{mm}\), compr
 \label{fig:pilar_validacao}
 \end{figure}
 
-\paragraph{Resolução segundo Goodchild et al.}
+\subsubsubsection{Resolução}
 
 No exemplo de referência, o fator de comprimento eficaz é \(\beta = 0.85\), pelo que:
 \begin{equation}
@@ -196,7 +327,7 @@ Segundo a formulação adotada por Goodchild et al., com \(A=0.7\), \(B=1.1\), \
 
 Como \(\lambda < \lambda_{lim}\), o pilar é classificado como não esbelto na referência, pelo que não são considerados efeitos adicionais de segunda ordem. O momento de dimensionamento permanece \(M_{Ed} = 51.4\ \text{kNm}\) e a armadura longitudinal adotada na referência é \(4H25\), correspondente a \(A_{s} = 1964\ \text{mm}^2 = 19.64\ \text{cm}^2\).
 
-\paragraph{Resolução pela aplicação}
+\subsubsubsection{Resolução pela aplicação}
 
 Na aplicação, o fator de comprimento eficaz é igualmente \(\beta=0.85\), pelo que:
 \begin{equation}
@@ -299,14 +430,14 @@ Armadura adotada & \(4H25\) & \(4\phi16\) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Comparação dos resultados}
+\subsubsubsection{Comparação dos resultados}
 As diferenças observadas decorrem essencialmente dos parâmetros normativos adotados. Enquanto a referência segue o enquadramento do Anexo Nacional britânico, com \(\alpha_{cc}=0.85\) e um valor elevado de \(C\) para dupla curvatura, a aplicação usa diretamente os valores base do EC2, com \(\alpha_{cc}=1.0\) e \(C=0.7\), conduzindo a uma verificação mais conservadora da esbelteza. Ainda assim, o comportamento global do algoritmo é coerente, e o caso comprova que a aplicação trata corretamente a transição entre pilares não esbeltos e pilares esbeltos, bem como o cálculo dos efeitos de segunda ordem.
 
 \subsubsection{Validação da sapata}
 
 A validação do módulo de sapatas isoladas foi realizada com base no Exemplo 10.1 de Mosley et al \cite{Mosley}, correspondente ao dimensionamento de uma sapata centrada para um pilar quadrado. Este caso permite avaliar a coerência do algoritmo em três etapas fundamentais: o dimensionamento geotécnico em serviço, a verificação ao punçoamento em estado limite último e o dimensionamento da armadura inferior de flexão.
 
-\paragraph{Enunciado do caso de validação}
+\subsubsubsection{Enunciado do caso de validação}
 
 Considere-se uma sapata isolada que suporta um pilar quadrado com secção \(400 \times 400\ \text{mm}\). As ações características aplicadas são \(G_k = 1000\ \text{kN}\) e \(Q_k = 350\ \text{kN}\). A tensão admissível do terreno é \(\sigma_{adm}=200\ \text{kN/m}^2\). Os materiais considerados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=50\ \text{mm}\). A Figura~\ref{fig:sapata_validacao_enunciado} apresenta a geometria base do caso de estudo.
 
@@ -333,7 +464,7 @@ Considere-se uma sapata isolada que suporta um pilar quadrado com secção \(400
 \label{fig:sapata_validacao_enunciado}
 \end{figure}
 
-\paragraph{Resolução segundo Mosley et al.}
+\subsubsubsection{Resolução}
 
 Na verificação em estado limite de utilização, Mosley et al. consideram um peso próprio aproximado da sapata de \(150\ \text{kN}\), pelo que a carga total de serviço é:
 \begin{equation}
@@ -394,7 +525,7 @@ V_{Rd,c}=1691\ \text{kN}
 \end{equation}
 pelo que a solução é considerada segura.
 
-\paragraph{Resolução pela aplicação desenvolvida}
+\subsubsubsection{Resolução pela aplicação}
 
 Na aplicação, o processo é iterativo e organizado em três fases. Na fase geotécnica, parte-se da carga de serviço equivalente:
 \begin{equation}
@@ -587,7 +718,7 @@ Armadura adotada & \(12\phi16 @ 225\ \text{mm}\) & \(13\phi16\), \(s\approx 228\
 \end{tabular}
 \end{table}
 
-\paragraph{Comparação dos resultados}
+\subsubsubsection{Comparação dos resultados}
 
 As duas soluções são estruturalmente coerentes e da mesma ordem de grandeza. A aplicação conduz a uma base ligeiramente maior em planta, mas a uma espessura total inferior, refletindo a natureza iterativa do algoritmo e a forma própria como este trata a verificação geotécnica, a estimativa do peso próprio e a procura do primeiro valor satisfatório de altura útil ao punçoamento. Apesar dessas diferenças, a solução final mantém margens de segurança adequadas e confirma a robustez do módulo desenvolvido.
 
