@@ -17,7 +17,7 @@ Este repositório contém o documento da dissertação associado ao desenvolvime
 
 ## Resumo
 
-O dimensionamento de secções de betão armado exige a aplicação de modelos resistentes e a verificação das condições de equilíbrio, tendo em conta o comportamento dos materiais. A transposição destes procedimentos para uma ferramenta informática facilita a repetição dos cálculos, mas requer que as hipóteses utilizadas e os resultados intermédios permaneçam acessíveis ao utilizador. Este trabalho descreve o desenvolvimento e a verificação da \\textit{M.J. Structural Tools v1.2}, uma aplicação web de caráter académico destinada ao estudo de secções retangulares de vigas e pilares, com base nos modelos considerados na NP EN 1992-1-1:2010.
+O dimensionamento de secções de betão armado exige a aplicação de modelos resistentes e a verificação das condições de equilíbrio, tendo em conta o comportamento dos materiais. A transposição destes procedimentos para uma ferramenta informática facilita a repetição dos cálculos, mas requer que as hipóteses utilizadas e os resultados intermédios permaneçam acessíveis ao utilizador. Este trabalho descreve o desenvolvimento e a verificação da M.J. Structural Tools v1.2, uma aplicação web de caráter académico destinada ao estudo de secções retangulares de vigas e pilares, com base nos modelos considerados na NP EN 1992-1-1:2010.
 
 ## Palavras‑chave
 Betão armado; Eurocódigo 2; Flexão simples; Flexão composta; Dimensionamento de secções; Python; Django.
