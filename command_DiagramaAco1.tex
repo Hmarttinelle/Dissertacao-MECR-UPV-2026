@@ -1,0 +1,49 @@
+\newcommand{\diagramaAco}[4]{
+    \def\escala{#1}   % escala diagrama
+    \def\epsyd{#2}    % epsilon yd
+    \def\epsuk{#3}    % epsilon uk
+    \def\fyd{#4}      % fyd
+    
+    \begin{tikzpicture}[scale=\escala]
+    % Eixos
+    \begin{axis}[
+        axis lines = middle,
+        axis line style = {
+            -{Stealth[length = 10pt, width = 8pt]},
+            line width = 1.2pt},
+        xticklabels=\empty,
+        yticklabels=\empty,
+        xmin = -0.4, xmax = 3.75,
+        ymin = -2, ymax = 13,
+        tick label style={font=\scriptsize},
+        samples = 50,
+        domain = 0:4,
+        clip = true,
+        legend style = {
+            font = \scriptsize,
+            at = {(axis description cs:0,1.1)},
+            anchor = south west},
+        legend cell align = left
+        ] 
+
+        % Etiquetas em xx
+        \node at (axis cs: \epsyd, -1.25) {$\varepsilon_{yd}$};
+        \node at (axis cs: \epsuk, -1.25) {$\ge \varepsilon_{uk}$};
+        \node at (axis cs: 3.5, -1.25) {$\varepsilon_s$};
+
+        % Etiquetas em yy
+        \node at (axis cs:-0.25,12) {$\sigma_s$};
+        \node at (axis cs:-0.25,\fyd) {$f_{yd}$};
+        
+        % Linhas chamada
+        \addplot[dashed,forget plot] coordinates {(\epsyd,0) (\epsyd,\fyd)};
+        \addplot[dashed,forget plot] coordinates {(\epsuk,0) (\epsuk, \fyd)};
+        \addplot[dashed,forget plot] coordinates {(0,\fyd) (\epsuk, \fyd)};
+
+        % Ramos
+        \addplot[domain=0:\epsyd, black, thick] {x*\fyd/\epsyd};
+        \addplot[domain=\epsyd:\epsuk, black, thick] {\fyd};
+
+    \end{axis}
+\end{tikzpicture}
+}

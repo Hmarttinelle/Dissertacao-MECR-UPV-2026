@@ -1,64 +1,93 @@
 \section*{a) Símbolos Gregos}
-    \begin{flushleft}
-        \begin{tabular}{l p{0.8\linewidth}}
-        $\gamma_{c}$ & Coeficiente parcial de segurança para o betão \\
-        $\gamma_{s}$ & Coeficiente parcial de segurança para o aço \\
-        $\alpha_{cc}$ & Coeficiente para efeitos de longa duração (betão) \\
-        $\lambda$ & Coeficiente de esbelteza (pilar); Coeficiente do diagrama retangular \\
-        $\eta$ & Coeficiente do diagrama retangular (betão) \\
-        $\mu$ & Momento fletor reduzido \\
-        $\xi$ & Profundidade reduzida do eixo neutro $(x/d)$ \\
-        $\Phi$ & Diâmetro de varão \\
-        $\varphi_{ef}$ & Coeficiente de fluência efetivo \\
-        $\sigma_{adm}$ & Tensão admissível do solo \\
-        $\sigma_{max, min}$ & Tensões máxima e mínima no solo \\
-        $\epsilon_{c}$ & Deformação do betão \\
-        $\epsilon_{s}$ & Deformação do aço \\
-        $\beta$ & Coeficiente de encurvadura (pilar) \\
-        $\omega$ & Taxa mecânica de armadura \\
-        $\varepsilon_{c}$ & Extensão do betão à compressão \\
-        $\varepsilon_{cu}$ & Extensão última do betão à compressão \\
-        $\varepsilon_{cs}$ & Extensão de retração livre \\
-        $\varepsilon_{uk}$ & Extensão do aço da armadura para betão armado ou de pré-esforço na carga máxima  \\
-        $\sigma_{c}$ & Tensão de compressão no betão \\
-        
-        \end{tabular}
-    \end{flushleft}
-    
+%\begin{longtable}{@{}p{0.17\textwidth}p{0.77\textwidth}@{}}
+\begin{flushleft}
+\begin{tabular}{l p{0.8\linewidth}}
+$\gamma_{c}$ & Coeficiente parcial de segurança para o betão \\
+$\gamma_{s}$ & Coeficiente parcial de segurança para o aço \\
+$\alpha_{cc}$ & Coeficiente para efeitos de longa duração (betão) \\
+$\lambda$ & Fator de profundidade do bloco retangular equivalente de tensões do betão \\
+$\eta$ & Coeficiente do diagrama retangular (betão) \\
+$\mu$ & Momento fletor reduzido \\
+$\xi$ & Profundidade reduzida do eixo neutro ($x/d$) \\
+$\epsilon_{c}$ & Deformação do betão \\
+$\epsilon_{s}$ & Deformação do aço \\
+$\omega$ & Taxa mecânica de armadura \\
+$\varepsilon_{c}$ & Extensão do betão à compressão \\
+$\varepsilon_{cu}$ & Extensão última do betão à compressão \\
+$\varepsilon_{uk}$ & Extensão do aço da armadura para betão armado ou de pré-esforço na carga máxima \\
+$\sigma_{c}$ & Tensão de compressão no betão \\
+$\varepsilon_{c3}$ & Extensão de referência do betão no modelo bilinear \\
+$\varepsilon_{cu3}$ & Extensão última do betão no modelo bilinear \\
+$\varepsilon_{yd}$ & Extensão de cedência de cálculo do aço \\
+$\varepsilon_{st}$ & Extensão da armadura tracionada \\
+$\varepsilon_{sc}$ & Extensão da armadura comprimida \\
+$\sigma_{st}$ & Tensão na armadura tracionada \\
+$\sigma_{sc}$ & Tensão na armadura comprimida \\
+$\sigma^{\ast}_{sc}$ & Tensão corrigida da armadura comprimida no modelo do pilar \\
+$\psi$ & Coeficiente da equação de dimensionamento da viga \\
+$\zeta$ & Parâmetro auxiliar da equação do eixo neutro no ramo elástico \\
+$\varepsilon_{c2}$ & Extensão de referência do betão no diagrama parábola-retângulo \\
+$\varepsilon_{cu2}$ & Extensão última do betão no diagrama parábola-retângulo \\
+$\varepsilon_{ud}$ & Extensão limite de cálculo do aço no ramo inclinado \\
+$\sigma_{s}$ & Tensão no aço \\
+$\chi_1$ & Coeficiente auxiliar de integração das tensões do betão, Equação 3.16 \\
+$\chi_2$ & Coeficiente auxiliar de integração das tensões do betão, Equação 3.17 \\
+$\rho_s$ & Massa volúmica do aço \\
+$\Delta q$ & Diferença absoluta na comparação dos resultados da Equação 6.1 \\
+$\delta_q$ & Diferença relativa percentual na comparação dos resultados da Equação 6.1 \\
+%\end{longtable}
+\end{tabular}
+\end{flushleft}
+
+
+\newpage
 \section*{b) Símbolos Latinos}
-    \begin{flushleft}
-        \begin{tabular}{l p{0.8\linewidth}}
-       
-        $f_{ck}$ & Resistência característica à compressão do betão \\
-        $f_{cd}$ & Resistência de cálculo à compressão do betão \\
-        $f_{cm}$ & Resistência de média à compressão do betão \\
-        $f_{ctm}$ & Resistência de  média à tração do betão\\
-        $f_{c}$ & Tensão de rotura do betão à compressão \\
-        $f_{yk}$ & Tensão de cedência característica do aço \\
-        $f_{yd}$ & Tensão de cedência de cálculo do aço \\
-        $f_{tk}$ & Valor característico da tensão de rotura à tracção do aço das armaduras para betão armado \\
-        $N_{Ed}$ & Esforço axial de cálculo (ELU) \\
-        $M_{Ed}$ & Momento fletor de cálculo (ELU) \\
-        $V_{Ed}$ & Esforço transverso de cálculo (ELU) \\
-        $V_{Rd,c}$ & Resistência de cálculo ao punçoamento (betão) \\
-        $A_{s}$ & Área de armadura \\
-        $A_{s,min}$ & Área de armadura mínima \\
-        $A_{c}$ & Área da secção de betão \\
-        b & Largura da secção \\
-        h & Altura da secção \\
-        d & Altura útil da secção \\
-        k & Coeficiente; Factor \\
-        x & Profundidade do eixo neutro \\
-        z & Braço do binário interno \\
-        $l_{0}$ & Comprimento de encurvadura \\
-        i & Raio de giração \\
-        e & Excentricidade \\
-        $e_2$ & Excentricidade de 2.ª ordem \\
-        $K_r$ & Fator de correção da curvatura (carga axial) \\
-        $K_{\varphi}$ & Fator de correção da curvatura (fluência) \\
-        $1/r$ & Curvatura da secção \\
-        H & Altura total da sapata \\
-        A, B & Dimensões em planta da sapata \\
-        $u_1$ & Perímetro de controlo crítico (punçoamento) \\
-        \end{tabular}
-    \end{flushleft}
+%\begin{longtable}{@{}p{0.17\textwidth}p{0.77\textwidth}@{}}
+\begin{flushleft}
+\begin{tabular}{l p{0.8\linewidth}}
+$f_{ck}$ & Resistência característica à compressão do betão \\
+$f_{cd}$ & Resistência de cálculo à compressão do betão \\
+$f_{cm}$ & Resistência média à compressão do betão \\
+$f_{ctm}$ & Resistência média à tração do betão \\
+$f_{yk}$ & Tensão de cedência característica do aço \\
+$f_{yd}$ & Tensão de cedência de cálculo do aço \\
+$f_{tk}$ & Valor característico da tensão de rotura à tracção do aço das armaduras para betão armado \\
+$N_{Ed}$ & Esforço axial de cálculo (ELU) \\
+$M_{Ed}$ & Momento fletor de cálculo (ELU) \\
+$M_{Rd}$ & Momento resistente de cálculo \\
+$M_{lim}$ & Momento limite no dimensionamento da viga \\
+$X_{lim}$ & Profundidade limite do eixo neutro no dimensionamento da viga \\
+$A_s$ & Área de armadura \\
+$A_{st}$ & Área da armadura da face tracionada \\
+$A_{sc}$ & Área da armadura da face comprimida \\
+$A_{s,min}$ & Área de armadura mínima \\
+$A_{s,max}$ & Área de armadura máxima \\
+$A_c$ & Área da secção de betão \\
+$b$ & Largura da secção \\
+$b_t$ & Largura da zona tracionada \\
+$h$ & Altura da secção \\
+$d$ & Altura útil da secção \\
+$k$ & Relação entre a resistência característica à tração e a tensão de cedência característica do aço ($k=f_{tk}/f_{yk}$), conforme a Tabela 3.2 \\
+$x$ ou $X$ & Profundidade do eixo neutro (conforme a notação da secção) \\
+$a'$ & Distância da face comprimida à armadura dessa face \\
+$a$ & Distância da face comprimida à armadura superior \\
+$z$ & Braço do binário interno \\
+$z_{lim}$ & Braço do binário interno no estado limite adotado \\
+$E_s$ & Módulo de elasticidade do aço \\
+$F_c$ & Força resultante de compressão no betão \\
+$F_s$ & Força resultante no aço \\
+$F_{st}$ & Força na armadura tracionada \\
+$F_{sc}$ & Força na armadura comprimida \\
+$e$ & Excentricidade \\
+$e_2$ & Excentricidade de 2.ª ordem \\
+$s$ & Sinal da contribuição da armadura oposta no equilíbrio axial do pilar \\
+$R(X)$ & Resíduo do equilíbrio axial em função do eixo neutro \\
+$K$ & Coeficiente do momento fletor reduzido \\
+$K_{bal}$ & Valor-limite do coeficiente do momento fletor reduzido \\
+$z_{bal}$ & Braço do binário interno associado à condição limite na resolução bibliográfica do CT04 \\
+$h^{\ast}$ & Altura complementar utilizada no formulário da aplicação quando a altura total não é indicada no enunciado bibliográfico \\
+$q_{\text{referência}}$ & Grandeza de referência utilizada na Equação 6.1 \\
+$q_{\text{aplicação}}$ & Grandeza calculada pela aplicação, utilizada na Equação 6.1 \\
+%\end{longtable}
+\end{tabular}
+\end{flushleft}

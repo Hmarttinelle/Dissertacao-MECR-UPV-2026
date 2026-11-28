@@ -1,0 +1,36 @@
+% CT07. Viga duplamente armada; exemplo 4.4 de Mosley, Bungey e Hulse
+% Cotas em cm; h=52 cm é um dado geométrico da aplicação, não do livro.
+% Representação esquemática das armaduras, sem definição de varões.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth,line width=0.65pt]
+\tikzset{cota/.style={<->,thin},aux/.style={thin},rotulo/.style={fill=white,inner sep=1.5pt}}
+% Secção retangular: h=52 cm, b=28 cm (altura gráfica de 4 cm).
+\draw (0,0) rectangle (2.1538,4.0);
+% Cota horizontal: b.
+\draw[aux] (0,4.07) -- (0,4.65);
+\draw[aux] (2.1538,4.07) -- (2.1538,4.65);
+\draw[cota] (0,4.45) -- node[above] {$b=28\,\mathrm{cm}$} (2.1538,4.45);
+% Cotas verticais: h e d; d=51 cm resulta em a=h-d=1 cm.
+\draw[aux] (-1.6,0) -- (-0.08,0);
+\draw[aux] (-1.6,4.0) -- (-0.08,4.0);
+\draw[aux] (-1.03,0.07692) -- (-0.08,0.07692);
+\draw[cota] (-1.42,0) -- node[rotulo,rotate=90] {$h=52^{\ast}\,\mathrm{cm}$} (-1.42,4.0);
+\draw[cota] (-0.68,0.07692) -- node[rotulo,rotate=90] {$d=51\,\mathrm{cm}$} (-0.68,4.0);
+% Camadas teóricas de armadura: a=1 cm e a'=5 cm.
+\draw[line width=1.3pt] (0.22,0.07692) -- (1.9338,0.07692);
+\node[above] at (1.0769,0.20) {$A_{st}$};
+\draw[line width=1.3pt] (0.22,3.61538) -- (1.9338,3.61538);
+\node[below] at (1.0769,3.54) {$A_{sc}$};
+\draw[aux] (2.23,4.0) -- (3.14,4.0);
+\draw[aux] (2.23,3.61538) -- (3.14,3.61538);
+\draw[cota] (2.93,3.61538) -- (2.93,4.0);
+\node[right] at (2.98,3.81) {$a'=5\,\mathrm{cm}$};
+% Dados efetivamente publicados no exemplo e hipótese de aplicação.
+\node[anchor=west] at (5.25,4.00) {\textbf{Dados do exemplo 4.4}};
+\node[anchor=west] at (5.25,3.52) {$A_{st}=24,10\,\mathrm{cm^2}$};
+\node[anchor=west] at (5.25,3.04) {$A_{sc}=6,28\,\mathrm{cm^2}$};
+\node[anchor=west] at (5.25,2.56) {$f_{ck}=25\,\mathrm{MPa}$};
+\node[anchor=west] at (5.25,2.08) {$f_{yk}=500\,\mathrm{MPa}$};
+\node[anchor=west] at (5.25,1.60) {$\alpha_{cc}=0,85$ (aplicação)};
+\node[anchor=west] at (5.25,1.12) {Determinar $M_{Rd}$.};
+\node[anchor=west,font=\footnotesize] at (-1.6,-.78) {Cotas em cm. $^{\ast}$Altura introduzida na aplicação; não indicada no livro.};
+\end{tikzpicture}

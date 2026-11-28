@@ -1,0 +1,32 @@
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1cm and 1cm,
+    box/.style={
+        rectangle,
+        draw,
+        minimum width=3cm,
+        minimum height=1cm,
+        align=center
+    }
+]
+% nível 1
+\node[box, minimum height=2.5cm] (fs) {Flexão simples\\Dimensionamento\\Duplamente Armada\\Dados: $b$, $h$, $d$, $a$, $f_{cd}$, $f_{yd}$ e $M_{Ed}$};
+\node[fill=white, font=\small\bfseries] at ([yshift=1mm] fs.north) {Continuação};
+% Nível 2
+\node[box, below=of fs] (M_Lim) {$M_{lim}$ (\ref{eq:MLimite})\\ com $X = 0.45d$};
+% Nível 3
+\node[box, below=of M_Lim] (a_sobre_d) {$\frac{a}{d} < 0.226 | 0.171 \; : \; A400 | A500$ (\ref{eq:a_sobre_d})};
+% Nível 4
+\node[box, below=of a_sobre_d] (print) {Imprimir $Asc$ e $Ast$};
+\node[box, below left=of a_sobre_d] (Armaduras1) {$A_{sc}$ e $A_{st}$\\(\ref{eq:AsNegativoAreasAsc}) e (\ref{eq:AsNegativoAreasAst})};
+\node[box, below right=of a_sobre_d] (Armaduras2) {$A_{sc}$ e $A_{st}$\\(\ref{eq:AsNegativoAreasAscsigma}) e (\ref{eq:AsNegativoAreasAstsigma})};
+% Ligações
+\draw[->] (fs) -- (M_Lim);
+\draw[->] (M_Lim) -- (a_sobre_d);
+\draw[->] (a_sobre_d) -- node[midway,above]{sim}(Armaduras1);
+\draw[->] (a_sobre_d) -- node[midway,above]{não} (Armaduras2);
+\draw[->] (Armaduras1) -- (print);
+\draw[->] (Armaduras2) -- (print);
+\end{tikzpicture}
+\end{center}

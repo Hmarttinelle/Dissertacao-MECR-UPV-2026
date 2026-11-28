@@ -1,236 +1,700 @@
 
-Este capítulo apresenta os algoritmos computacionais derivados dos modelos teóricos do Capítulo 3. 
-Cada algoritmo é expresso em pseudocódigo, destacando as iterações de refinamento, verificações normativas e otimização construtiva \cite{EN1992,CachimPreEforco}.
+\label{sec:cap4}
 
-\subsection{Algoritmo para o dimensionamento de vigas em flexão simples}
-O algoritmo \texttt{viga\_service.py} implementa a iteração de refinamento da altura útil $d$, eliminando erros de estimativa.
+\subsection{Enquadramento geral}
+\label{subsec:cap4_enquadramento}
 
-\begin{lstlisting}[style=PseudoStyle, basicstyle=\ttfamily\normalsize, caption={Dimensionamento de uma viga à flexão simples (viga\_service.py)}, label={alg:viga}]
-ALGORITMO Dimensionar_Viga
-ENTRADAS: b, h, f_ck, f_yk, M_Ed, c_nom
-CONSTANTES: gamma_c=1.5, gamma_s=1.15, alpha_cc=1.0, lambda=0.8
+Os modelos resistentes apresentados no Capítulo~3 foram traduzidos em procedimentos
+numéricos para permitir a análise de secções transversais retangulares de betão
+armado na aplicação \textit{M.J. Structural Tools}. A implementação procura manter
+identificável a passagem dos dados introduzidos pelo utilizador às grandezas
+calculadas. Por esse motivo, os algoritmos não se limitam a devolver uma área de
+aço ou um momento resistente: conservam também as hipóteses adotadas e as
+variáveis necessárias à elaboração das memórias de cálculo.
 
-// 1. Parametros de Calculo
-f_cd <- alpha_cc * f_ck / gamma_c
-f_yd <- f_yk / gamma_s
-phi_estribo <- 8.0
-phi_long_assumido <- 16.0 // Estimativa inicial
+O cálculo resistente é executado em dois serviços Python. O ficheiro
+\texttt{viga\_\allowbreak service.py} reúne o dimensionamento da armadura longitudinal
+e a determinação do momento resistente com áreas fornecidas. Por seu lado,
+\texttt{pilar\_\allowbreak service.py} trata o dimensionamento de pilares retangulares
+em flexão composta reta com compressão, determinando as áreas requeridas
+nas faces consideradas. As vistas da aplicação web chamam estes serviços
+e encaminham os resultados para a interface.
 
-// --- ITERACAO 1 (Estimativa) ---
-// 3. Altura util estimada
-d1 <- h - c_nom - phi_estribo - (phi_long_assumido / 2)
+Os algoritmos de dimensionamento determinam as áreas de armadura longitudinal
+requeridas, expressas em $\mathrm{cm}^2$, a partir da geometria, das propriedades
+dos materiais e dos esforços de cálculo. No módulo de momento resistente, o
+procedimento utiliza as áreas de armadura introduzidas pelo utilizador para
+avaliar a capacidade resistente da secção. Os resultados são apresentados
+através das memórias de cálculo e das representações gráficas, permitindo
+acompanhar as hipóteses e as condições de equilíbrio consideradas.
 
-// 4. Momento reduzido e Verificacao de Ductilidade
-mu <- M_Ed / (b * d1^2 * f_cd)
-mu_lim <- 0.8 * 0.45 * (1 - 0.5 * 0.8 * 0.45)
-SE mu > mu_lim ENTAO
-    ERRO "Seccao necessita de armadura de compressao"
+Os comprimentos são tratados em centímetros, as tensões em MPa,
+as forças em kN e os momentos em kNm. As conversões são explícitas:
+a aplicação de $1\,\mathrm{MPa}$ sobre $1\,\mathrm{cm}^2$ produz
+$0{,}1\,\mathrm{kN}$; o produto de uma força em kN por uma distância
+em cm é convertido para kNm dividindo por 100. Os arredondamentos
+para apresentação não são utilizados nas equações de equilíbrio.
+
+\subsection{Fluxo geral de cálculo na aplicação}
+\label{subsec:cap4_fluxo_geral}
+
+O processamento inicia-se nos formulários das páginas dedicadas à viga ou
+ao pilar. A vista correspondente interpreta os valores introduzidos e
+encaminha-os para a função de cálculo adequada. Antes da resolução das
+equações, o serviço verifica se os dados são finitos e se respeitam o
+domínio geométrico e material do modelo implementado. Quando alguma
+condição não é satisfeita, o processamento é interrompido e é apresentada
+uma mensagem que identifica o problema.
+
+Uma entrada válida conduz ao cálculo das grandezas resistentes e à
+organização de um resultado estruturado. A preparação das memórias e das
+representações gráficas ocorre depois da determinação numérica. Esta
+separação evita que o desenho da secção ou a formatação dos valores
+interfiram com a obtenção das soluções. Os relatórios PDF podem ser
+gerados posteriormente a partir dos cálculos disponíveis no histórico.
+
+A Listagem~\ref{alg:cap4_fluxo_geral} representa a sequência comum às
+funcionalidades atuais. O estado interno \texttt{Parcial}, utilizado nos
+dimensionamentos concluídos, indica que foram determinadas áreas teóricas
+requeridas, sem seleção construtiva. Não significa, por si só, que tenha
+ocorrido uma falha. A vista também pode guardar esses resultados no
+histórico, desde que estejam assinalados como dimensionamentos teóricos
+concluídos.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Sequencia geral de processamento das secoes de viga e pilar.},
+label={alg:cap4_fluxo_geral}
+]
+ALGORITMO Processar_Pedido
+
+LER tipo_elemento, modo_calculo e dados_formulario
+CONVERTER valores numericos e VALIDAR entradas
+
+SE tipo_elemento == Viga ENTAO
+    SE modo_calculo == Dimensionamento ENTAO
+        resultado <- Dimensionar_Viga(dados_formulario)
+
+    SENAO SE modo_calculo == Momento_Resistente ENTAO
+        resultado <- Calcular_Momento_Resistente(dados_formulario)
+
+    FIM SE
+SENAO SE tipo_elemento == Pilar ENTAO
+    resultado <- Dimensionar_Pilar(dados_formulario)
+
 FIM SE
 
-// 7. Area de Aco Temporaria
-xi <- (1 - SQRT(1 - 2 * mu)) / 0.8
-z <- d1 * (1 - 0.5 * 0.8 * xi)
-As_req_temp <- M_Ed / (z * f_yd)
-
-// Determinar diametro real da solucao otima temporaria
-solucao_temp <- Otimizar_Armadura(As_req_temp, largura_disp)
-phi_long_final <- Obter_Diametro(solucao_temp)
-
-// --- ITERACAO 2 (Recalculo de Precisao) ---
-SE phi_long_final != phi_long_assumido ENTAO
-    // 6.1 Nova Altura util (Refinada)
-    d2 <- h - c_nom - phi_estribo - (phi_long_final / 2)
-    
-    // 6.2 Recalculo de Esforcos
-    mu <- M_Ed / (b * d2^2 * f_cd)
-    SE mu > mu_lim ENTAO ERRO "Excede mu_lim no recalculo"
-    
-    xi <- (1 - SQRT(1 - 2 * mu)) / 0.8
-    z <- d2 * (1 - 0.5 * 0.8 * xi)
-    As_req <- M_Ed / (z * f_yd)
+SE resultado indica calculo concluido ENTAO
+    Preparar_Memoria(resultado)
+    SE tipo_elemento == Viga ENTAO
+        Gerar_Graficos_Viga(resultado, modo_calculo)
+    SENAO
+        Gerar_Graficos_Pilar(resultado)
+    FIM SE
+    APRESENTAR resultados, memoria e diagramas
+    GUARDAR no historico quando o estado o permitir
 SENAO
-    As_req <- As_req_temp
+    APRESENTAR mensagem de erro
 FIM SE
 
-// 8. Verificacao de Armadura Minima
-f_ctm ← 0.30 * f_ck^(2/3)
-A_s,min ← max(0.26 * (f_ctm/f_yk) * b * d₂, 0.0013 * b * d₂)
-A_s,final ← max(A_s,req, A_s,min)
-
-// 9. Proposta Final (Servico de Armadura)
-combinações ← Otimizar_Armadura(A_s,final, largura_disp)
-RETORNAR combinações (única e mista)
+RELATORIO PDF: gerar a pedido a partir do calculo guardado
 \end{lstlisting}
 
+\subsection{Algoritmo de dimensionamento das vigas}
+\label{subsec:cap4_dimensionamento_viga}
 
-\subsection{Algoritmo para dimensionamento de pilares em flexão composta}
-%O algoritmo listado em Listing \ref{alg:pilar} descreve o procedimento implementado num módulo Django de nome \texttt{pilar\_service.py}. 
-%A maior dificuldade encontrada na sua implementação foi a verificação automática da instabilidade. O algoritmo calcula a esbelteza $\lambda$, e compara-a com o limite $\lambda_{lim}$. Se o pilar for esbelto, o algoritmo calcula a curvatura $1/r$, e o momento de segunda ordem $M_2$, antes de avançar para o cálculo da área da armadura.
-O algoritmo \texttt{pilar\_service.py} integra verificação de esbelteza e efeitos de 2ª ordem (método da curvatura nominal) ver listagem 2.
+O módulo de dimensionamento da viga recebe a geometria da secção,
+$M_{Ed}$ e as propriedades dos materiais. O objetivo é determinar as áreas
+teóricas de armadura longitudinal requeridas. As expressões resistentes
+já foram desenvolvidas na Secção~3.6.1, incluindo a resolução
+para a secção simplesmente armada e a passagem à armadura de compressão.
+Aqui interessa explicitar a ordem das operações e as decisões tomadas
+pelo serviço \texttt{viga\_service.py}.
 
-\begin{lstlisting}[style=PseudoStyle, basicstyle=\ttfamily\normalsize, caption={Dimensionamento de pilares à flexão composta reta (pilar\_service.py)}, label={alg:pilar}]
+\subsubsection{Verificação da armadura mínima e do limite de ductilidade}
+\label{subsubsec:cap4_limites_viga}
+
+Após validar os dados, o serviço determina as propriedades de cálculo dos
+materiais, a armadura mínima e a área longitudinal máxima considerada.
+Calcula também o momento limite associado ao critério de dimensionamento
+$X_{lim}/d=0{,}45$, apresentado na Secção~\ref{sec:SDA_D}.
+Este limite é uma opção conservativa para distinguir os percursos do
+algoritmo e não uma exigência geral do EC2 para todas as vigas.
+A verificação da área máxima é apresentada ao utilizador sem apagar
+as áreas teóricas obtidas.
+
+\subsubsection{Secção simplesmente armada}
+\label{subsubsec:cap4_viga_simples}
+
+Para $M_{Ed}\leq M_{lim}$, o algoritmo resolve a equação quadrática
+do modelo retangular, seleciona a menor raiz admissível e confronta
+essa área com a armadura mínima. A posição do eixo neutro e o estado
+de cedência são avaliados para a solução obtida. As relações usadas
+correspondem à Secção~\ref{sec:SSA_D} do Capítulo~3.
+
+\subsubsection{Secção duplamente armada}
+\label{subsubsec:cap4_viga_dupla}
+
+Quando $M_{Ed}>M_{lim}$, a pesquisa passa ao ramo com armadura
+comprimida. A posição do eixo neutro é fixada no limite adotado,
+verifica-se a posição da armadura superior e determina-se a sua tensão
+efetiva, que pode ser inferior à tensão de cedência. O excesso de
+momento e o equilíbrio axial permitem calcular as duas áreas requeridas,
+segundo o procedimento da Secção~\ref{sec:SDA_D}. A Listagem~\ref{alg:cap4_dim_viga}
+reúne os dois percursos sem repetir as deduções matemáticas.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Dimensionamento teorico da viga em flexao simples.},
+label={alg:cap4_dim_viga}
+]
+ALGORITMO Dimensionar_Viga
+
+RECEBER geometria, materiais, M_Ed e posicao da armadura superior
+VALIDAR valores finitos, geometria, materiais e M_Ed >= 0
+SE os dados forem invalidos ENTAO DEVOLVER erro
+
+OBTER propriedades resistentes e limites de armadura
+DETERMINAR X_lim e M_lim pelo modelo do Capitulo 3
+
+SE M_Ed <= M_lim ENTAO
+    RESOLVER a equacao de dimensionamento da armadura simples
+    SE nao existir raiz admissivel ENTAO DEVOLVER erro
+    ESCOLHER a menor raiz admissivel
+    APLICAR o limite de armadura minima tracionada
+    DEFINIR armadura comprimida requerida como nula
+    OBTER X e verificar cedencia e ductilidade
+SENAO
+    FIXAR X no limite adotado de dimensionamento
+    VALIDAR a posicao da armadura comprimida
+    DETERMINAR a tensao efetiva da armadura comprimida
+    CALCULAR Asc_req pelo excesso de momento
+    CALCULAR Ast_req pelo equilibrio das forcas
+FIM SE
+
+CALCULAR a area longitudinal total requerida
+REGISTAR os controlos de ductilidade e de armadura maxima
+ORGANIZAR areas, X, tensoes, forcas e avisos no resultado
+DEVOLVER resultado teorico para memoria e diagramas
+\end{lstlisting}
+
+O resultado é enviado à preparação da memória de cálculo e dos
+gráficos, descrita na Secção~\ref{subsec:cap4_integracao}.
+A seleção de diâmetros e do número de varões não faz parte deste
+procedimento.
+
+\subsection{Algoritmo de cálculo do momento resistente das vigas}
+\label{subsec:cap4_momento_resistente}
+
+Neste módulo, as áreas de armadura são dados de entrada e a incógnita
+principal é o momento resistente $M_{Rd}$. O cálculo não reutiliza o
+momento limite do dimensionamento para impor uma nova escolha de áreas:
+procura uma distribuição de deformações e tensões compatível com as
+armaduras fornecidas. As relações de equilíbrio e as hipóteses de
+cedência encontram-se na Secção~3.6.1 do Capítulo~3.
+
+\subsubsection{Momento resistente de secções simplesmente armadas}
+\label{subsubsec:cap4_mr_simples}
+
+Quando a armadura comprimida é nula, a rotina testa primeiro a
+hipótese de cedência da armadura tracionada. Se a extensão calculada
+não sustentar essa hipótese, o eixo neutro é determinado novamente,
+considerando a tensão do aço no ramo elástico. O momento resistente
+é então obtido pelas resultantes equilibradas, sem impor o limite
+de ductilidade utilizado no módulo de dimensionamento.
+
+\subsubsection{Momento resistente de secções duplamente armadas}
+\label{subsubsec:cap4_mr_dupla}
+
+Com armadura comprimida fornecida, o serviço começa por verificar a
+cedência de ambas as camadas. Quando a hipótese inicial falha, percorre
+o intervalo admissível do eixo neutro, identifica mudanças de sinal
+do residual axial e refina as raízes por bisseção. A pesquisa inicial
+utiliza 500 subintervalos. Entre os candidatos encontrados, privilegia
+o menor residual absoluto e utiliza o maior momento resistente como
+critério de desempate.
+
+A Listagem~\ref{alg:cap4_mr_viga} explicita a passagem entre estes
+dois ramos e a preparação do resultado para apresentação.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Determinacao do momento resistente com armaduras fornecidas.},
+label={alg:cap4_mr_viga}
+]
+ALGORITMO Momento_Resistente_Viga
+
+RECEBER geometria, materiais, Ast, Asc e M_Ed opcional
+VALIDAR dados e posicoes das armaduras
+SE os dados forem invalidos ENTAO DEVOLVER erro
+OBTER propriedades resistentes dos materiais
+
+SE Asc == 0 ENTAO
+    ADMITIR inicialmente cedencia da armadura tracionada
+    OBTER X e verificar a extensao correspondente
+    SE a cedencia nao se confirmar ENTAO
+        RESOLVER o equilibrio com tensao elastica do aco
+    FIM SE
+    OBTER as resultantes e M_Rd
+SENAO
+    TESTAR a hipotese de cedencia das duas armaduras
+    SE a hipotese nao for admissivel ENTAO
+        PERCORRER o intervalo admissivel de X (500 partes)
+        LOCALIZAR mudancas de sinal do residual axial
+        REFINAR as raizes por bissecao
+        ESCOLHER o candidato pelo residual e pelo M_Rd
+    FIM SE
+    OBTER as resultantes e M_Rd
+FIM SE
+
+REGISTAR equilibrio, ductilidade e limites de armadura
+SE M_Ed tiver sido introduzido ENTAO
+    COMPARAR M_Ed com M_Rd e obter a taxa de utilizacao
+FIM SE
+ORGANIZAR X, tensoes, forcas, M_Rd e verificacoes
+DEVOLVER resultado para memoria e diagramas resistentes
+\end{lstlisting}
+
+Ao contrário do dimensionamento, este módulo não define novas áreas
+requeridas. Essa distinção é mantida na apresentação dos gráficos e no
+histórico dos cálculos, conforme a Secção~\ref{subsec:cap4_integracao}.
+
+\subsection{Algoritmo de dimensionamento dos pilares}
+\label{subsec:cap4_dimensionamento_pilar}
+
+O módulo do pilar considera flexão composta reta com esforço normal
+positivo em compressão. Recebe a geometria da secção, a posição das
+duas camadas de armadura, $N_{Ed}$ e $M_{Ed}$ e as propriedades dos
+materiais. As relações de compatibilidade e de equilíbrio são as
+apresentadas na Secção~\ref{sec:SDA_FC} do Capítulo~3.
+
+Para cada posição candidata do eixo neutro, o serviço determina as
+extensões, as tensões e as áreas requeridas nas duas faces. A armadura
+oposta pode estar tracionada ou comprimida, conforme a posição de $X$
+relativamente a $d$. Os candidatos com denominadores nulos, áreas não
+finitas ou áreas negativas não são considerados admissíveis; as
+fronteiras com área nula podem, contudo, constituir soluções.
+
+\subsubsection{Pesquisa numérica da posição do eixo neutro}
+\label{subsubsec:cap4_pesquisa_pilar}
+
+A rotina não pesquisa $X$ através de um incremento fixo definido pelo
+utilizador. O intervalo $a<X<h$ é dividido em subintervalos regulares,
+separados pelas singularidades e pelas mudanças de ramo das leis dos
+materiais. Em cada intervalo é utilizada uma grelha inicial de 180
+subintervalos. As fronteiras de área nula são refinadas por bisseção;
+os mínimos interiores da soma das áreas são refinados pelo método da
+secção áurea. O resultado corresponde ao menor valor encontrado entre
+os candidatos admissíveis, com preferência pelo menor $X$ em caso de
+igualdade. Não se trata de uma garantia independente do mínimo global
+em todas as configurações possíveis.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Pesquisa das armaduras requeridas de um pilar em flexao composta.},
+label={alg:cap4_dim_pilar}
+]
 ALGORITMO Dimensionar_Pilar
-ENTRADAS: b, h, l₀, ligações, f_ck, f_yk, N_Ed, M₀_Ed, c_nom, φ_ef
 
-// 1. Comprimento de encurvatura
-β ← Determinar_Beta(lig_top, lig_base)  // 0.7, 0.85, 1.0
-l₀ ← β * l
+RECEBER b, h, d, a, materiais, N_Ed e M_Ed
+VALIDAR geometria, materiais, N_Ed > 0 e M_Ed >= 0
+SE os dados forem invalidos ENTAO DEVOLVER erro
+OBTER propriedades resistentes e excentricidade
 
-// 2. Esbelteza
-i ← h / √12
-λ ← l₀ / i
-n ← N_Ed / (b * h * f_cd)
-λ_lim ← 20 * A * B * C / √n
+DEFINIR dominio a < X < h, excluindo X = d
+IDENTIFICAR singularidades e mudancas de ramo
+PARTICIONAR o dominio em intervalos regulares
 
-// 3. Efeitos de 2ª ordem 
-M_Ed ← M₀_Ed
-SE λ > λ_lim ENTAO
-  1/r ← K_r * K_φ * (f_yd/E_s) / (0.45 * d_est)
-  e₂ ← (1/r) * l₀² / 10
-  M₂ ← N_Ed * e₂
-  M_Ed ← M₀_Ed + M₂
-FIM SE
-
-// 4. Dimensionamento iterativo
-A_s,req ← Dimensionar_Pilar_Rigoroso(N_Ed, M_Ed, ...)
-
-// 5. Mínimos e otimização
-A_s,min ← max(0.10 * N_Ed / f_yd, 0.002 * b * h)
-A_s,final ← max(A_s,req, A_s,min)
-combinações ← Otimizar_Armadura_Pilar(A_s,final)
-RETORNAR combinações simétricas
-\end{lstlisting}
-
-%A implementação em Python do dimensionamento de pilares segue diretamente o procedimento apresentado na Secção dos pilares em flexão composta. A função \texttt{dimensionar\_pilar(...)} começa por calcular os parâmetros de cálculo $f_{cd}$, $f_{yd}$, a área de betão $A_c = b \cdot h$ e os esforços de dimensionamento $N_{Ed}$ e $M_{0Ed}$. Em seguida avalia a esbelteza do elemento, através do comprimento de encurvadura $l_0 = \beta l$, do raio de giração $i = h / \sqrt{12}$, da esbelteza $\lambda = l_0 / i$ e do esforço axial reduzido $n = N_{Ed} / (A_c f_{cd})$, determinando também a esbelteza limite $\lambda_{lim}$ pela expressão simplificada adotada. A comparação entre $\lambda$ e $\lambda_{lim}$ permite classificar o pilar como não esbelto ou esbelto. No primeiro caso, o momento de cálculo mantém-se igual ao momento de primeira ordem ($M_{Ed} = M_{0Ed}$); no segundo, é ativado o método da curvatura nominal, sendo calculado um incremento de segunda ordem $M_2$ e definido o momento total $M_{Ed} = M_{0Ed} + M_2$. Este valor é então utilizado na função auxiliar \texttt{\_dimensionar\_pilar\_rigoroso(...)}, que implementa o modelo teórico: itera na profundidade da zona comprimida $x$ até satisfazer o equilíbrio axial $N_{Rd} = N_{Ed}$, calcula o momento resistente correspondente $M_{Rd}$ e ajusta a área total de armadura $A_s$ até garantir a condição $M_{Rd} \ge M_{Ed}$. Por fim, a área de armadura obtida é confrontada com os limites mínimos e máximos (entre $A_{s,min}$ e $A_{s,max} = 0.04 A_c$), sendo definido o valor final $A_{s,req}$, que é então passado ao módulo de otimização de armaduras para seleção da combinação de varões mais económica.
-
-\newpage
-\subsection{Algoritmo para dimensionamento de sapatas}
-
-%O algoritmo listado em Listing \ref{alg:sapata} descreve o procedimento implementado num módulo Django de nome \texttt{sapata\_service.py}. O módulo distingue-se pelo uso de dois ciclos iterativos:
-%\begin{enumerate}
-    %\item Ciclo geotécnico - SLS:\\
-    %Itera as dimensões em planta $a$ e $b$, até garantir que a tensão no solo $\sigma_{max}$, é inferior à admissível e que a sapata não levanta $\sigma_{min} \ge 0$.
-    %\item Ciclo Estrutural - ELU:\\
-    %Itera a altura útil $d$, incrementando-a passo a passo, de um em um cm, até verificar a segurança ao punçoamento sem armadura específica.
-%\end{enumerate}
-
-O algoritmo \texttt{sapata\_service.py} implementa \emph{dupla iteração}: geotécnica (ELS) para a determinação das dimensões em planta $A$ e $B$, seguida de estrutural (ELU) para a determinação da altura $H$ via punçoamento ver listagem 3. 
-
-\begin{lstlisting}[style=PseudoStyle, basicstyle=\ttfamily\normalsize, caption={Dimensionamento de sapatas (sapata\_service.py)}, label={alg:sapata}]
-ALGORITMO Dimensionar_Sapata
-ENTRADAS: sigma_adm, f_ck, f_yk, N_Ed, M_Ed, dimensoes_pilar
-
-// --- FASE 1: DIMENSIONAMENTO GEOTECNICO (ELS) ---
-N_k <- N_Ed / 1.4
-M_k <- M_Ed / 1.4
-Area_req <- N_k / sigma_adm
-// Estimativa inicial de A e B baseada na area e proporcao do pilar
-A, B <- Estimar_Geometria(Area_req, proporcao_pilar)
-PARA i DE 1 ATE 50 FAZER:
-    H_est <- MAX(A, B) / 8
-    Peso_Proprio <- A * B * H_est * 25
-    N_total <- N_k + Peso_Proprio
-    e_y <- M_k / N_total
-    
-    sigma_max <- (N_total / A*B) * (1 + 6*e_y/B)
-    sigma_min <- (N_total / A*B) * (1 - 6*e_y/B)
-    
-    // Criterios de paragem: Tensao OK e sem levantamento excessivo
-    SE (sigma_max <= sigma_adm) E (sigma_min >= 0) E (e_y <= B/6) ENTAO
-        SAIR DO CICLO
-    SENAO
-        Incrementar B em 0.05m
-        Ajustar A proporcionalmente
-    FIM SE
+PARA cada intervalo regular FAZER
+    AVALIAR X numa grelha de 180 subintervalos
+    OBTER extensoes, tensoes e forca do betao
+    APLICAR a correcao de tensao usada na versao 1.2
+    DETERMINAR Asc e Ast pelas equacoes de equilibrio
+    EXCLUIR candidatos com denominador nulo ou areas invalidas
+    LOCALIZAR fronteiras Asc = 0 e Ast = 0
+    REFINAR fronteiras por bissecao
+    REFINAR minimos interiores por secao aurea
+    AVALIAR pontos de transicao admissiveis
 FIM PARA
 
-// --- FASE 2: DIMENSIONAMENTO ESTRUTURAL (ELU) ---
-// Tensao de calculo no solo (desprezando peso proprio a favor da seguranca)
-sigma_Ed <- N_Ed / (A * B)
-// Iteracao para Altura Util (Puncoamento)
-d <- 0.15 // Inicio com 15cm
-PARA i DE 1 ATE 50 FAZER:
-    // Perimetro critico u1 e Area critica
-    u1 <- 2*(c1+c2) + 2*PI*d
-    Acrit <- ... // Area dentro do perimetro de controlo
-    V_Ed_pun <- N_Ed - sigma_Ed * Acrit
-    
-    // Resistencia ao corte (sem armadura)
-    k <- MIN(1 + SQRT(200/d), 2.0)
-    V_Rd_c <- (0.18/gamma_c) * k * (100 * 0.005 * f_ck)^(1/3) * u1 * d
-    
-    SE V_Rd_c >= V_Ed_pun ENTAO
-        SAIR DO CICLO
-    SENAO
-        d <- d + 0.01 // Incrementa 1cm
-    FIM SE
-FIM PARA
-H_final <- Arredondar_Superior(d + c_nom + phi/2)
-
-// --- FASE 3: FLEXAO (Modelo de Consolas) ---
-lx <- (A - bp) / 2
-M_Ed_flex <- (sigma_Ed * lx^2) / 2
-As_req <- Dimensionar_Flexao(M_Ed_flex, d)
-
-RETORNAR Geometria(A, B, H) e Armaduras(Ax, Ay)
-\end{lstlisting}
-
-\subsection{Algoritmo para a otimização de armadura}
-O algoritmo listado em Listagem \ref{alg:otimizacao} descreve a metodologia de decisão utilizada para converter uma área de aço para betão teórica $A_{s,req}$, numa solução construtiva prática. Este algoritmo varia consoante o elemento:
-\begin{enumerate}
-    \item Vigas e pilares\\
-    Gera combinações de varões, verifica se cabem na largura disponível e escolhe a que tem menor área total. Para pilares, impõe ainda simetria e número par de varões.
-    \item Sapatas\\
-    Itera sobre os diâmetros para encontrar o espaçamento necessário e escolhe a solução com menor consumo de aço por metro linear.
-\end{enumerate}
-
-\begin{lstlisting}[style=PseudoStyle, basicstyle=\ttfamily\normalsize, caption={Otimização de Armadura (armadura\_service.py)}, label={alg:otimizacao}]
-ALGORITMO Otimizar_Armadura
-ENTRADAS: As_req, largura_disponivel, tipo_elemento
-
-// --- CASO 1: VIGAS E PILARES (Combinacoes de Varoes) ---
-SE tipo_elemento == "Viga" OU "Pilar" ENTAO
-    solucoes_validas <- []
-    diametros <- [10, 12, 16, 20, 25]
-    
-    // Gerar combinacoes de 2 a 8 varoes
-    // (Para Pilares: apenas numeros pares 4, 6, 8)
-    PARA num_barras DE min_barras ATE 8 FAZER:
-        
-        // Testar combinacoes de diametro Unico e Misto
-        combinacoes <- Gerar_Combinacoes(diametros, num_barras)
-        
-        PARA comb EM combinacoes FAZER:
-            As_total <- Soma_Areas(comb)
-            
-            // Verifica se cumpre a area necessaria
-            SE As_total >= As_req ENTAO
-                // Verifica se cumpre espacamentos minimos
-                espaco_nec <- Calcular_Largura_Nec(comb)
-                SE espaco_nec <= largura_disponivel ENTAO
-                    Adicionar comb a solucoes_validas
-                FIM SE
-            FIM SE
-        FIM PARA
-    FIM PARA
-    // Criterio de decisao: Menor Area Total (Economia)
-    RETORNAR Menor_Area(solucoes_validas)
-
-// --- CASO 2: SAPATAS (Barras por Metro) ---
-SENAO SE tipo_elemento == "Sapata" ENTAO
-    solucoes_validas <- []
-    PARA diam EM [10, 12, 16, 20, 25] FAZER:
-        area_unitaria <- Area(diam)
-        // Calcular numero de barras por metro
-        n_barras <- CEIL(As_req / area_unitaria)
-        As_prov <- n_barras * area_unitaria
-        
-        // Verificar espacamento resultante
-        espacamento <- 1000 / n_barras
-        SE espacamento >= esp_minIMO ENTAO
-            Adicionar (diam, As_prov) a solucoes_validas
-        FIM SE
-    FIM PARA
-    RETORNAR Menor_Area(solucoes_validas)
+SE nao houver candidato admissivel ENTAO
+    DEVOLVER impossibilidade de solucao no modelo
+SENAO
+    ESCOLHER menor soma Asc + Ast; desempatar pelo menor X
+    REGISTAR residuos de equilibrio e dados da pesquisa
+    DEVOLVER X, areas, tensoes e forcas para apresentacao
 FIM SE
 \end{lstlisting}
+
+O resultado fornece as áreas teóricas requeridas, não uma disposição
+construtiva de varões. Os resíduos de equilíbrio e os parâmetros dos
+refinamentos são discutidos na Secção~\ref{subsec:cap4_criterios_numericos}.
+
+\subsection{Critérios numéricos e verificação do equilíbrio}
+\label{subsec:cap4_criterios_numericos}
+
+As tolerâncias adotadas pertencem aos procedimentos numéricos da
+aplicação e não substituem os requisitos de segurança regulamentares.
+Na determinação do momento resistente da viga duplamente armada,
+a pesquisa recorre a um controlo de força e a um controlo da largura
+do intervalo de bisseção. No pilar, os critérios incidem sobre a
+precisão de $X$, a identificação de áreas nulas e a convergência da
+minimização unidimensional. Os valores usados no código estão
+reunidos na Tabela~\ref{tab:cap4_tolerancias}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Parâmetros numéricos dos serviços de cálculo da aplicação.}
+\label{tab:cap4_tolerancias}
+\begin{tabular}{|p{0.49\linewidth}|p{0.33\linewidth}|}
+\hline
+\textbf{Parâmetro} & \textbf{Valor implementado}\\
+\hline
+Viga: tolerância da posição da raiz & $10^{-10}\,\mathrm{cm}$\\\hline
+Viga: tolerância do residual axial & $10^{-7}\,\mathrm{kN}$\\\hline
+Viga: tolerância de comparação de momentos & $10^{-8}\,\mathrm{kNm}$\\\hline
+Viga: subintervalos da pesquisa inicial do momento resistente duplo & $500$\\\hline
+Viga: limite de iterações na bisseção & $160$\\\hline
+Pilar: tolerância de $X$ na bisseção & $10^{-8}\,\mathrm{cm}$\\\hline
+Pilar: tolerância de área próxima de zero & $10^{-8}\,\mathrm{cm}^2$\\\hline
+Pilar: tolerância da minimização por secção áurea & $10^{-7}\,\mathrm{cm}$\\\hline
+Pilar: subintervalos de pesquisa por intervalo regular & $180$\\\hline
+Pilar: limite de iterações dos refinamentos & $160$\\
+\hline
+\end{tabular}
+\end{table}
+
+O serviço do pilar calcula e guarda os resíduos de equilíbrio axial e
+de momentos. O código define tolerâncias de $10^{-7}$ kN e
+$10^{-7}$ kNm, mas a seleção final dos candidatos não aplica uma
+verificação autónoma desses limites: verifica a admissibilidade das
+áreas, a finitude dos resultados e as condições de domínio.
+Os controlos dos denominadores evitam algumas situações singulares.
+A convergência computacional não demonstra, por si só, a validade
+do modelo para qualquer situação de projeto.
+
+A distinção entre cálculo concluído e solução de projeto admissível
+é particularmente relevante no dimensionamento da viga: o programa
+conserva as áreas teóricas calculadas mesmo quando o limite de área
+máxima é ultrapassado, assinalando essa condição ao utilizador.
+No cálculo do momento resistente, a secção pode ser avaliada sem
+satisfazer o limite de ductilidade utilizado para o dimensionamento.
+O respetivo resultado não deve ser confundido com uma aprovação
+automática de todas as verificações da secção.
+
+\subsection{Integração dos algoritmos com a aplicação}
+\label{subsec:cap4_integracao}
+
+Os serviços de cálculo não são responsáveis pela apresentação gráfica
+das páginas. A interpretação dos pedidos HTTP e dos campos dos
+formulários pertence às vistas, enquanto as funções resistentes
+recebem valores numéricos e devolvem estruturas de resultados.
+Na viga, a vista distingue os modos \texttt{dimensionamento} e
+\texttt{momento\_resistente}; no pilar, é disponibilizado o modo
+de dimensionamento em flexão composta com compressão.
+
+Depois do processamento resistente, funções auxiliares organizam
+as expressões, as substituições numéricas e os resultados nas memórias
+de cálculo. As representações vetoriais SVG apresentam a geometria da secção,
+a compatibilidade de deformações, as tensões e as forças internas
+associadas a cada cálculo. A Listagem~\ref{alg:cap4_fluxo_geral}
+encaminha os resultados para as rotinas de apresentação das
+Listagens~\ref{alg:cap4_graficos_viga} e~\ref{alg:cap4_graficos_pilar}. As funções de visualização recebem as
+variáveis do resultado estruturado e convertem-nas em coordenadas,
+eixos, linhas e legendas; não voltam a resolver as equações resistentes.
+O histórico conserva os dados de entrada e os resultados, permitindo
+reconstituir as representações gráficas na consulta de um cálculo
+anterior e incorporá-las nos relatórios PDF.
+
+A aplicação distingue o estado técnico de cálculo da mensagem
+mostrada na interface. No dimensionamento teórico da viga e do pilar,
+o estado interno \texttt{Parcial} identifica uma solução com áreas
+requeridas calculadas. No módulo de momento resistente, o estado
+\texttt{Sucesso} identifica a determinação da capacidade resistente
+com áreas fornecidas. Entradas inválidas ou situações para as quais
+o procedimento não encontra solução são comunicadas como erros.
+Esta distinção também orienta a geração de gráficos e a leitura dos
+resultados no histórico.
+
+\subsubsection{Geração dos diagramas da viga}
+\label{subsubsec:cap4_graficos_viga}
+
+O módulo da viga produz representações próprias da flexão simples. O
+serviço \texttt{viga\_service.py} distingue a apresentação das áreas
+requeridas, obtidas no dimensionamento, da apresentação do estado
+resistente calculado a partir de áreas introduzidas pelo utilizador.
+No primeiro caso, uma rotina reúne as grandezas da solução teórica e
+obtém as forças para os diagramas a partir das áreas requeridas. No
+segundo, a rotina de apresentação do momento resistente utiliza o
+estado calculado com as armaduras fornecidas. A distinção
+é conservada nas legendas, para que as áreas requeridas não sejam
+interpretadas como uma disposição de armaduras cuja resistência já foi
+avaliada.
+
+As duas formas de apresentação recorrem a quatro representações
+principais: secção e deformações, tensões, forças internas e modelos
+constitutivos dos materiais. Cada desenho recebe as variáveis
+calculadas no percurso correspondente. Embora a linguagem gráfica
+seja comum aos dois modos, as grandezas representadas pertencem
+sempre à viga analisada, não sendo utilizadas as figuras do pilar.
+
+A Listagem~\ref{alg:cap4_graficos_viga} apresenta o percurso comum
+aos dois modos de cálculo da viga. Os dados de origem diferem, mas
+os gráficos mantêm a mesma organização e identificam se as áreas foram
+dimensionadas ou introduzidas pelo utilizador.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Geracao dos diagramas SVG do modulo da viga.},
+label={alg:cap4_graficos_viga}
+]
+ALGORITMO Gerar_Graficos_Viga
+
+RECEBER resultado calculado e modo de calculo
+SE resultado nao estiver concluido ENTAO DEVOLVER erro
+LER geometria, X, extensoes, tensoes e resultantes
+
+SE modo == Dimensionamento ENTAO
+    USAR areas teoricas requeridas
+SENAO
+    USAR areas fornecidas e estado resistente calculado
+FIM SE
+
+DESENHAR a seccao e as posicoes das armaduras
+DESENHAR o diagrama linear de deformacoes
+DESENHAR o bloco de tensoes e as tensoes do aco
+DESENHAR os resultados das forcas internas
+DESENHAR os diagramas constitutivos de referencia
+IDENTIFICAR unidades, sinais e natureza dos resultados
+DEVOLVER quatro representacoes SVG para a interface
+\end{lstlisting}
+
+\paragraph{Secção transversal e diagrama de deformações.}
+A rotina de representação conjunta da secção e das deformações
+transmite ao serviço comum de desenho a largura $b$, a altura $h$,
+a altura útil $d$,
+a posição da armadura comprimida, quando considerada, e a profundidade
+$X$ do eixo neutro. O desenho conserva as proporções relativas da
+secção e identifica as posições teóricas das armaduras. O diagrama de
+extensões é obtido por uma distribuição linear ao longo da altura,
+assente na hipótese de conservação das secções planas. A armadura
+superior é representada apenas quando intervém no estado resistente
+considerado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=0.34\textheight,keepaspectratio]{Figuras/Capitulo4/01_viga_secao_transversal_e_deformacoes.png}
+    \caption{Representação da secção transversal da viga e do diagrama linear de deformações.}
+    \label{fig:cap4_viga_secao_deformacoes}
+\end{figure}
+
+\paragraph{Diagrama de tensões.}
+O diagrama é preparado pela rotina de tensões da viga, utilizada no
+cálculo de $M_{Rd}$ e, através de uma função de adaptação, na
+representação do dimensionamento. A zona comprimida do betão é
+representada por um bloco retangular de altura $0{,}8X$ e tensão
+$f_{cd}$. As tensões das armaduras são assinaladas nas respetivas
+cotas. Os segmentos correspondentes ao aço variam com os módulos das
+tensões calculadas, enquanto a largura gráfica do bloco de betão é
+ilustrativa e não deve ser comparada diretamente com esses segmentos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=0.32\textheight,keepaspectratio]{Figuras/Capitulo4/02_viga_diagrama_de_tensoes.png}
+    \caption{Diagrama de tensões do betão e das armaduras no módulo da viga.}
+    \label{fig:cap4_viga_tensoes}
+\end{figure}
+
+\paragraph{Diagrama das forças internas.}
+A rotina de representação das forças internas utiliza a resultante
+de compressão no betão, $F_c$, a força de
+tração no aço, $F_{st}$, e a força na armadura comprimida, $F_{sc}$,
+quando esta intervém. A localização das setas respeita os pontos de
+aplicação considerados nas expressões de equilíbrio e os seus
+comprimentos são estabelecidos em função das forças calculadas. Na
+representação do dimensionamento, as forças são obtidas com as áreas
+requeridas; na determinação de $M_{Rd}$, correspondem às armaduras
+fornecidas. Este diagrama permite relacionar diretamente as forças
+com o braço interno que intervém no cálculo do momento resistente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=0.32\textheight,keepaspectratio]{Figuras/Capitulo4/03_viga_diagrama_das_forcas_internas.png}
+    \caption{Diagrama das forças internas na secção da viga.}
+    \label{fig:cap4_viga_forcas}
+\end{figure}
+
+\paragraph{Diagramas constitutivos dos materiais.}
+O gerador dos gráficos constitutivos apresenta o modelo bilinear
+de referência do betão, com as extensões
+$\varepsilon_{c3}$ e $\varepsilon_{cu3}$, e a relação
+elástico-perfeitamente plástica do aço, identificando a extensão de
+cedência $\varepsilon_{yd}$. Os pontos assinalados sobre as curvas
+resultam das extensões obtidas no cálculo. A curva de referência do
+betão permite interpretar o comportamento constitutivo, mas a
+resultante comprimida que entra no equilíbrio da viga continua a ser
+calculada pelo bloco retangular equivalente. Estes gráficos descrevem
+o estado resistente utilizado no cálculo e não uma análise autónoma
+do comportamento em serviço.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth,height=0.32\textheight,keepaspectratio]{Figuras/Capitulo4/04_viga_diagramas_constitutivos_dos_materiais.png}
+    \caption{Diagramas constitutivos de referência do betão e do aço utilizados no módulo da viga.}
+    \label{fig:cap4_viga_materiais}
+\end{figure}
+
+\subsubsection{Geração dos diagramas do pilar}
+\label{subsubsec:cap4_graficos_pilar}
+
+Depois de determinada a solução do pilar, o serviço de cálculo disponibiliza
+uma estrutura com os dados de entrada, as propriedades dos materiais, a
+posição do eixo neutro e as grandezas obtidas pelo equilíbrio da secção.
+A preparação da apresentação teórica reúne a memória de cálculo e
+encaminha os resultados para as rotinas responsáveis pelos diagramas,
+que constroem elementos vetoriais SVG. As coordenadas de desenho
+são calculadas a partir da geometria e dos valores resistentes já obtidos;
+os gráficos não executam um novo dimensionamento.
+
+As Figuras~\ref{fig:cap4_pilar_secao_deformacoes} a
+\ref{fig:cap4_pilar_materiais} correspondem aos quatro gráficos do
+pilar disponíveis na aplicação. As versões incluídas neste capítulo
+conservam as letras, as curvas e os sentidos das forças, mas omitem os
+valores numéricos do exemplo que lhes deu origem. As proporções
+representadas continuam a ser ilustrativas e não constituem uma
+solução de dimensionamento aplicável a outras secções.
+
+A Listagem~\ref{alg:cap4_graficos_pilar} sintetiza a geração dos
+quatro diagramas próprios do pilar. As rotinas utilizam os valores
+já guardados na solução do dimensionamento, incluindo a natureza da
+armadura da face oposta e o esforço normal aplicado.
+
+\begin{lstlisting}[
+style=PseudoStyle,
+caption={Geracao dos diagramas SVG do modulo do pilar.},
+label={alg:cap4_graficos_pilar}
+]
+ALGORITMO Gerar_Graficos_Pilar
+
+RECEBER resultado teorico do dimensionamento do pilar
+SE resultado nao estiver concluido ENTAO DEVOLVER erro
+LER geometria, X, areas, extensoes e tensoes
+LER forcas internas e esforco normal N_Ed
+IDENTIFICAR a natureza da armadura da face oposta
+
+DESENHAR a seccao, as duas faces e o eixo neutro
+DESENHAR a distribuicao linear de deformacoes
+DESENHAR o bloco retangular e as tensoes das armaduras
+DESENHAR as forcas internas e o esforco normal aplicado
+DESENHAR os diagramas constitutivos de referencia
+IDENTIFICAR unidades, sentidos e valores do resultado
+DEVOLVER quatro representacoes SVG para a interface
+\end{lstlisting}
+
+\paragraph{Secção transversal e compatibilidade de deformações.}
+A representação conjunta da secção e das deformações utiliza o serviço
+comum de desenho, ao qual transmite $b$, $h$, $d$, $a$, $X$ e as
+extensões calculadas nas duas faces. A secção é representada
+à escala relativa das suas dimensões, assinalando as cotas das armaduras e
+a posição do eixo neutro. O diagrama de deformações é construído por uma
+reta, de acordo com a hipótese de conservação das secções planas, tomando a
+compressão como negativa na representação gráfica e a tração como positiva.
+As áreas requeridas são identificadas pelas suas posições teóricas, sem que
+a sua representação implique a definição de varões individuais.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth,height=0.34\textheight,keepaspectratio]{Figuras/Capitulo4/01_secao_transversal_e_deformacoes.png}
+    \caption{Representação esquemática da secção transversal do pilar e do diagrama linear de deformações.}
+    \label{fig:cap4_pilar_secao_deformacoes}
+\end{figure}
+
+
+\paragraph{Distribuição das tensões.}
+A rotina de tensões do pilar representa o bloco retangular equivalente
+do betão, de altura $0{,}8X$, com tensão
+$f_{cd}$. As tensões das armaduras são colocadas às cotas $a$ e $d$,
+respeitando o estado de compressão ou tração da face oposta. A extensão
+dos segmentos é proporcional ao módulo das tensões. A tensão efetiva
+$\sigma_{sc}$ é distinguida da tensão corrigida $\sigma_{sc}^{*}$, utilizada
+nas equações de equilíbrio do dimensionamento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth,height=0.32\textheight,keepaspectratio]{Figuras/Capitulo4/02_diagrama_de_tensoes.png}
+    \caption{Representação esquemática das tensões do betão e das armaduras na secção do pilar.}
+    \label{fig:cap4_pilar_tensoes}
+\end{figure}
+
+\paragraph{Resultantes das forças internas.}
+O diagrama das forças internas utiliza as resultantes $F_c$, $F_{sc}$
+e $F_{st}$ que constam do resultado do cálculo.
+A força do betão é posicionada a $0{,}4X$ da face comprimida, enquanto as
+forças das armaduras são representadas às respetivas cotas. O comprimento
+das setas depende do módulo de cada força e o sentido distingue a compressão
+da tração. O esforço normal exterior $N_{Ed}$ é desenhado separadamente,
+permitindo identificar a relação entre a ação aplicada e as resultantes
+internas. O serviço disponibiliza também o residual do equilíbrio axial.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth,height=0.33\textheight,keepaspectratio]{Figuras/Capitulo4/03_diagrama_das_forcas_internas.png}
+    \caption{Representação esquemática das resultantes internas e do esforço normal aplicado ao pilar.}
+    \label{fig:cap4_pilar_forcas}
+\end{figure}
+
+\paragraph{Diagramas constitutivos dos materiais.}
+A rotina de apresentação dos materiais do pilar reutiliza o gerador
+comum para representar o modelo bilinear de referência do betão e a lei
+elástico-perfeitamente
+plástica do aço. No diagrama do betão são identificadas
+$\varepsilon_{c3}$ e $\varepsilon_{cu3}$; no do aço é assinalada
+$\varepsilon_{yd}=f_{yd}/E_s$. Os pontos correspondentes às extensões das
+armaduras são colocados na curva do aço, segundo os respetivos módulos de
+extensão e tensão. A representação bilinear do betão serve para explicar
+o comportamento do material; o cálculo da força comprimida continua a
+utilizar o bloco retangular equivalente apresentado no Capítulo~3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth,height=0.32\textheight,keepaspectratio]{Figuras/Capitulo4/04_diagramas_constitutivos_dos_materiais.png}
+    \caption{Diagramas constitutivos de referência do betão e do aço, com indicação simbólica das extensões.}
+    \label{fig:cap4_pilar_materiais}
+\end{figure}
+
+A aplicação utiliza os SVG na apresentação dos resultados do módulo
+do pilar. A memória de cálculo mantém os valores e as expressões que
+fundamentam o dimensionamento; os desenhos tornam visíveis as posições
+do eixo neutro, as deformações e as resultantes internas. Como são
+construídos a partir do resultado estruturado, conservam a ligação
+entre a representação gráfica e a solução numérica obtida.
+
+A elaboração dos diagramas da viga e do pilar obedece, assim, à mesma
+separação entre cálculo resistente e apresentação, mas cada módulo
+conserva as suas próprias solicitações, grandezas e convenções gráficas.
+A arquitetura Django, as páginas da aplicação e a composição dos
+relatórios são desenvolvidas no Capítulo~5. Este capítulo
+limita-se à correspondência entre os modelos resistentes e as operações
+que os concretizam.
+
+\subsection{Síntese}
+\label{subsec:cap4_sintese}
+
+Os procedimentos descritos permitem distinguir o dimensionamento das
+áreas de aço do cálculo da resistência de uma secção já armada. Na viga,
+o ramo resistente depende do momento limite ou das tensões efetivamente
+mobilizadas pelas armaduras. No pilar, a pesquisa numérica determina
+as áreas requeridas para as solicitações introduzidas, dentro do domínio
+admitido pelo modelo.
+
+Os procedimentos resistentes da viga e do pilar partilham os princípios
+de compatibilidade de deformações e de equilíbrio das resultantes, mas
+respondem a solicitações distintas. As Listagens~\ref{alg:cap4_dim_viga},
+\ref{alg:cap4_mr_viga} e~\ref{alg:cap4_dim_pilar} descrevem esses
+percursos sem repetir as relações matemáticas do Capítulo~3.
+A geração dos diagramas acompanha essa separação: para a viga, documenta a flexão simples e, quando
+aplicável, a determinação de $M_{Rd}$; para o pilar, representa a flexão
+composta com compressão e a atuação de $N_{Ed}$. Esta correspondência
+entre equações, algoritmos e imagens sustenta a descrição da aplicação
+no Capítulo~5 e a verificação numérica apresentada no Capítulo~6.

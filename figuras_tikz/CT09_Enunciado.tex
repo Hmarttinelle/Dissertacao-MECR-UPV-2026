@@ -1,0 +1,38 @@
+% CT09. Pilar, exercício 3 de Barros e Figueiras
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth,line width=0.65pt]
+\tikzset{cota/.style={<->,thin},aux/.style={thin},rotulo/.style={fill=white,inner sep=1.5pt}}
+\draw (0,0) rectangle (2.6667,4.0);
+\draw[aux] (0,4.07) -- (0,4.65);
+\draw[aux] (2.6666666666666665,4.07) -- (2.6666666666666665,4.65);
+\draw[cota] (0,4.45) -- node[above] {$b=40\,\mathrm{cm}$} (2.6666666666666665,4.45);
+\draw[aux] (-1.6,0) -- (-.08,0);
+\draw[aux] (-1.6,4.0) -- (-.08,4.0);
+\draw[aux] (-1.6,0.4) -- (-.08,0.4);
+\draw[cota] (-1.4,0) -- node[rotulo,rotate=90] {$h= 60\,\mathrm{cm}$} (-1.4,4.0);
+\draw[cota] (-.65,0.4) -- node[rotulo,rotate=90] {$d=54\,\mathrm{cm}$} (-.65,4.0);
+\draw[line width=1.3pt] (.18,0.4) -- (2.4866666666666664,0.4);
+\node[above] at (1.3333333333333333,0.46) {$A_{st}$};
+\draw[line width=1.3pt] (.18,3.6) -- (2.4866666666666664,3.6);
+\node[below] at (1.3333333333333333,3.5100000000000002) {$A_{sc}$};
+\draw[aux] (2.7466666666666666,4.0) -- (3.4966666666666666,4.0);
+\draw[aux] (2.7466666666666666,3.6) -- (3.4966666666666666,3.6);
+\draw[cota] (3.2966666666666664,3.6) -- (3.2966666666666664,4.0);
+\node[right] at (3.3466666666666667,3.8) {$a^{\prime}=6$};
+\draw[->,thin] (1.3333333333333333,2.0) -- (1.9533333333333331,2.0) node[right] {$x$};
+\draw[->,thin] (1.3333333333333333,2.0) -- (1.3333333333333333,2.45) node[above] {$y$};
+\node[below left,inner sep=2pt] at (1.3333333333333333,2.0) {$G$};
+\draw (1.2733333333333332,1.94) -- (1.3933333333333333,2.06) (1.2733333333333332,2.06) -- (1.3933333333333333,1.94);
+\draw (4.15,.65) -- (4.15,3.35);
+\draw[->] (5,2) -- (4.15,2);
+\node[below] at (4.65,1.95) {$N_{Ed}$};
+\draw[->] (4.15,2.7) arc[start angle=90,end angle=-90,radius=.7];
+\node[above] at (4.5,2.8) {$M_{Ed}$};
+\node[anchor=west] at (5.5,4.0) {\textbf{Dados do enunciado}};
+\node[anchor=west] at (5.5,3.52) {$M_{Ed}=500\,\mathrm{kN\,m}$};
+\node[anchor=west] at (5.5,3.04) {$N_{Ed}=1000\,\mathrm{kN}$ (compressão)};
+\node[anchor=west] at (5.5,2.56) {$f_{ck}=35\,\mathrm{MPa}$};
+\node[anchor=west] at (5.5,2.08) {$f_{yk}=500\,\mathrm{MPa}$};
+\node[anchor=west] at (5.5,1.6) {$\alpha_{cc}=1,00$ (aplicação)};
+\node[anchor=west] at (5.5,1.12) {Determinar $A_{st}$ e $A_{sc}$.};
+\node[anchor=west,font=\footnotesize] at (-1.6,-.75) {Cotas em cm.};
+\end{tikzpicture}

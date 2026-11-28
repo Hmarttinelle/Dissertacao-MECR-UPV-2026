@@ -1,0 +1,48 @@
+% CT07. Figura vetorial editável. Dimensões em cm.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth,line width=0.65pt]
+\tikzset{cota/.style={<->,thin},aux/.style={thin},rotulo/.style={fill=white,inner sep=1.5pt}}
+\draw (0,0) rectangle (3.0000,4.0);
+\draw[aux] (0,4.07) -- (0,4.65);
+\draw[aux] (3.0,4.07) -- (3.0,4.65);
+\draw[cota] (0,4.45) -- node[above] {$b=30\,\mathrm{cm}$} (3.0,4.45);
+\draw[aux] (-1.6,0) -- (-.08,0);
+\draw[aux] (-1.6,4.0) -- (-.08,4.0);
+\draw[aux] (-1.6,0.6000000000000001) -- (-.08,0.6000000000000001);
+\draw[cota] (-1.4,0) -- node[rotulo,rotate=90] {$h= 40\,\mathrm{cm}$} (-1.4,4.0);
+\draw[cota] (-.65,0.6000000000000001) -- node[rotulo,rotate=90] {$d=34\,\mathrm{cm}$} (-.65,4.0);
+\fill (0.4,0.6000000000000001) circle (2pt);
+\fill (1.5,0.6000000000000001) circle (2pt);
+\fill (2.6,0.6000000000000001) circle (2pt);
+\node[above] at (1.5,0.6600000000000001) {$A_{st}$};
+\fill (0.4,3.3000000000000003) circle (2pt);
+\fill (1.5,3.3000000000000003) circle (2pt);
+\fill (2.6,3.3000000000000003) circle (2pt);
+\fill (0.4,3.0500000000000003) circle (2pt);
+\fill (2.6,3.0500000000000003) circle (2pt);
+\node[below] at (1.5,3.1100000000000003) {$A_{sc}$};
+\draw[aux] (3.08,4.0) -- (3.83,4.0);
+\draw[aux] (3.08,3.2) -- (3.83,3.2);
+\draw[cota] (3.63,3.2) -- (3.63,4.0);
+\node[right] at (3.68,3.6) {$a^{\prime}=8$};
+\draw[thin] (5.3,.2) -- (5.3,4.1);
+\draw (6.1,4) -- (4.74,0.6000000000000001);
+\draw[dashed,thin] (-.1,2.0) -- (6.1,2.0);
+\node[below,fill=white,inner sep=1pt] at (4.15,2.0) {eixo neutro};
+\draw[aux] (5.3,4) -- (6.1,4);
+\draw[cota] (5.3,4.4) -- node[above] {$0,0035$} (6.1,4.4);
+\draw[aux] (5.3,4.05) -- (5.3,4.55) (6.1,4.05) -- (6.1,4.55);
+\draw[cota] (4.95,2.0) -- node[left] {$x$} (4.95,4);
+\draw[thin] (5.3,3.2) -- (5.78,3.2);
+\node[right] at (5.78,3.2) {$\varepsilon_{sc}$};
+\draw[cota] (4.74,.35) -- node[below] {$\varepsilon_{st}$} (5.3,.35);
+\node at (5.4,-.35) {Deformações};
+\node at (1.5,-.35) {Secção};
+\node[anchor=west] at (7.2,4.0) {\textbf{Dados do enunciado}};
+\node[anchor=west] at (7.2,3.52) {$M_{Ed}=230\,\mathrm{kN\,m}$};
+\node[anchor=west] at (7.2,3.04) {$N_{Ed}=1100\,\mathrm{kN}$ (compressão)};
+\node[anchor=west] at (7.2,2.56) {$f_{ck}=25\,\mathrm{MPa}$};
+\node[anchor=west] at (7.2,2.08) {$f_{yk}=500\,\mathrm{MPa}$};
+\node[anchor=west] at (7.2,1.6) {$\alpha_{cc}=0,85$ (aplicação)};
+\node[anchor=west] at (7.2,1.12) {Determinar $A_{st}$ e $A_{sc}$.};
+\node[anchor=west,font=\footnotesize] at (-1.6,-.75) {Cotas em cm.};
+\end{tikzpicture}

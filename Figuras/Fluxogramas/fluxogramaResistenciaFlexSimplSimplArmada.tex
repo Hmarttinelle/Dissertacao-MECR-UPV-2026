@@ -1,0 +1,30 @@
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1cm and 1cm,
+    box/.style={
+        rectangle,
+        draw,
+        minimum width=3cm,
+        minimum height=1cm,
+        align=center
+    }
+]
+% nível 1
+\node[box] (fs) {Flexão simples\\Resistência\\Simplesmente Armada\\Dados: $b$, $h$, $d$, $a$, $f_{cd}$, $f_{yd}$ e $A_{s}$};
+% Nível 2
+\node[box, below=of fs] (X_sobre_d) {$\frac{X}{d} \le 0.668 | 0.617 \; : \; A400 | A500$\\ (\ref{eq:XR}) e (\ref{eq:AsInfLimiteCedencia})};
+% Nível 3
+\node[box, below left=of X_sobre_d] (Mrd) {$M_{Rd}$\\(\ref{eq:momenResit2As}) ou (\ref{eq:momenResit3})};
+\node[box, below right=of X_sobre_d] (X230) {X (\ref{eq:solX})}; 
+\node[box, below=of  Mrd] (print) {Imprimir $M_{Rd}$};
+% Nível 5
+\node[box, below=of X230] (Mrd231e232) {$M_{Rd}$\\(\ref{eq:MRdqdoXmaiorPorFc}) ou (\ref{eq:MRdqdoXmaiorPorFs})};
+% Ligações
+\draw[->] (fs) -- (X_sobre_d);
+\draw[->] (X_sobre_d) -- node[midway,above]{sim} (Mrd);
+\draw[->] (Mrd) -- (print);
+\draw[->] (X_sobre_d) -- node[midway,above]{não} (X230);
+\draw[->] (X230) -- (Mrd231e232);
+\draw[->] (Mrd231e232) -- (print);
+\end{tikzpicture}
+\end{center}

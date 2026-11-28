@@ -1,39 +1,192 @@
-A análise e o dimensionamento de estruturas de betão armado constituem uma matéria fundamental da Engenharia Civil. Com a publicação dos Eurocódigos, nomeadamente: a NP EN 1990 (Eurocódigo 0) \cite{EN1990}, a NP EN 1991 (Eurocódigo 1) \cite{EN1991} e a NP EN 1992 (Eurocódigo 2) \cite{EN1992}, a metodologia de cálculo tornou-se mais complexa e exigente, requerendo uma análise rigorosa de múltiplos estados limites e parâmetros.
+A análise e o dimensionamento de secções em betão armado fazem parte do
+trabalho corrente de projeto em Engenharia Civil. Para além da definição da
+geometria e das propriedades dos materiais, é necessário verificar se cada
+secção dispõe de resistência suficiente para os esforços a que ficará
+sujeita. Em Portugal, estas verificações inserem-se no enquadramento dos
+Eurocódigos. A NP EN 1990 estabelece as bases para o projeto de estruturas,
+a NP EN 1991 trata as ações a considerar e a NP EN 1992 apresenta as regras
+aplicáveis às estruturas de betão \parencite{EN1990,EN1991,EN1992}.
 
-Apesar da complexidade dos regulamentos, o processo de dimensionamento de elementos comuns como vigas, pilares e sapatas segue uma lógica algorítmica bem definida. Esta natureza processual torna o dimensionamento particularmente adequado para a automatização computacional. Ferramentas que implementam estes algoritmos não só aumentam a produtividade do projetista, como também reduzem a probabilidade de erro humano e facilitam a exploração de múltiplas soluções de dimensionamento.
+No cálculo de uma secção de viga submetida à flexão, por exemplo, o momento
+fletor de cálculo, a geometria e as resistências dos materiais permitem
+determinar a armadura longitudinal necessária. Se as áreas de aço forem
+previamente conhecidas, o problema coloca-se de outra forma: pretende-se
+avaliar o momento resistente da secção. No caso dos pilares, a presença
+simultânea de esforço normal e momento fletor obriga a considerar a
+compatibilidade das deformações e o equilíbrio das forças internas. Embora
+estes procedimentos tenham fundamentos comuns, a sua aplicação exige
+relações de cálculo e verificações próprias.
 
-O presente trabalho insere-se neste contexto, visando um aprofundamento dos métodos de análise e dimensionamento de elementos estruturais em betão armado. Deste modo, o trabalho articula a consolidação do conhecimento técnico com a aplicação prática de métodos de análise e dimensionamento estrutural.
+A passagem destas relações para um programa informático permite organizar
+as operações e repetir os cálculos com diferentes dados de entrada. Há,
+contudo, uma exigência que não deve ficar em segundo plano: o utilizador
+precisa de compreender como se chegou ao resultado. Uma área de armadura
+ou um momento resistente, apresentados sem as hipóteses utilizadas ou sem
+os passos intermédios, são insuficientes para avaliar a adequação do
+cálculo. A ferramenta informática deve, por isso, permitir acompanhar as
+operações realizadas, sem dispensar a interpretação técnica de quem a
+utiliza.
+
+Com este objetivo, desenvolveu-se a aplicação \textit{M.J. Structural
+Tools}, intitulada \emph{Análise e Dimensionamento de Secções em Betão Armado}. A aplicação foi concebida para
+o estudo de secções retangulares de vigas e pilares. Nas vigas, permite
+determinar as áreas de armadura requeridas para um momento fletor de cálculo
+e obter o momento resistente quando são indicadas as áreas de aço. Nos
+pilares, considera a flexão composta reta com esforço normal de compressão,
+determinando a posição do eixo neutro e as áreas de armadura requeridas nas
+faces estudadas.
+
+Os procedimentos implementados partem dos modelos resistentes expostos no
+Capítulo~3. A aplicação recebe os dados da secção, as propriedades dos
+materiais e os esforços necessários, processa as relações de cálculo e
+apresenta os resultados acompanhados de memória e representações gráficas.
+A comparação com exercícios de referência é utilizada para verificar se a
+implementação reproduz os procedimentos definidos. Os testes automatizados
+constituem uma verificação complementar, cuja execução e resultados requerem
+registo próprio. O interesse do trabalho reside tanto nos
+resultados numéricos como na possibilidade de consultar o percurso de
+cálculo que lhes deu origem.
+
 \subsection{Objetivos}
-A dissertação tem como objetivo principal o desenvolvimento de uma ferramenta computacional para a análise e o dimensionamento de elementos estruturais em betão armado, com base nos regulamentos europeus aplicáveis.
 
-Para atingir este objetivo principal, foram definidos os seguintes objetivos específicos:
+O objetivo principal desta dissertação é desenvolver e verificar uma
+aplicação computacional de apoio à análise e ao dimensionamento de secções
+retangulares de betão armado, a partir dos modelos apresentados no
+Capítulo~3 e do enquadramento da NP EN 1992-1-1:2010
+\parencite{EN1992}.
+
+Para concretizar este objetivo, definiram-se os seguintes objetivos
+específicos:
 
 \begin{enumerate}
-    \item Realizar o estado da arte sobre os regulamentos europeus aplicáveis (NP EN 1990 \cite{EN1990}, NP EN 1991 \cite{EN1991} e NP EN 1992 \cite{EN1992}), focando os modelos de cálculo para situações de projeto persistentes.
-    \item Desenvolver modelos de cálculo teóricos para o dimensionamento de elementos  do tipo sapata, pilar (flexão composta) e viga (flexão simples).
-    \item Propor e estruturar algoritmos computacionais detalhados para cada um dos elementos tipo, que permitam a obtenção de soluções otimizadas.
-    \item Desenvolver uma aplicação computacional em Python\cite{PythonDocs}, recorrendo à framework Django \cite{DjangoDocs}, que implemente os algoritmos definidos e seja disponibilizada online.
-   % \item Integrar a ferramenta de dimensionamento com o programa de análise matricial Struct Run, criando uma cadeia de cálculo completa (análise de esforços e posterior dimensionamento).
-    \item Testar e validar a implementação computacional, comparando os resultados obtidos com cálculos manuais e outros softwares de referência.
-    \item Apresentar o trabalho desenvolvido, incluindo a geração de memórias de cálculo e a visualização gráfica dos elementos dimensionados.
+
+    \item Rever a literatura e o enquadramento regulamentar relevantes para
+    a análise de secções de betão armado, com particular atenção aos
+    procedimentos de cálculo de vigas e pilares e à sua implementação em
+    ferramentas informáticas.
+
+    \item Sistematizar as hipóteses e as relações resistentes utilizadas no
+    dimensionamento de vigas em flexão simples e de pilares em flexão
+    composta reta com compressão, tendo em conta o comportamento dos
+    materiais e o equilíbrio das forças internas.
+
+    \item Traduzir os modelos de cálculo em algoritmos que permitam
+    determinar as áreas de armadura longitudinal requeridas nas vigas,
+    calcular o momento resistente de secções com áreas de aço conhecidas e
+    obter as armaduras requeridas em secções de pilares submetidas a esforço
+    normal e momento fletor.
+
+    \item Implementar estes algoritmos numa aplicação web em Python,
+    utilizando a framework Django. A interface deverá permitir a introdução
+    dos dados necessários e a consulta dos resultados obtidos
+    \parencite{python313,django52}.
+
+    \item Verificar a implementação através de testes automatizados e
+    comparar os resultados numéricos com exercícios bibliográficos
+    resolvidos, identificando eventuais diferenças e as condições em
+    que os modelos podem ser aplicados.
+
+    \item Disponibilizar, para cada cálculo, uma memória com as expressões
+    utilizadas e os respetivos valores, acompanhada por diagramas da secção
+    e das grandezas mecânicas relevantes. Os resultados deverão também
+    poder ser consultados no histórico e exportados em relatório PDF.
+
 \end{enumerate}
 
 \subsection{Âmbito e Limitações}
-A proposta inicial deste trabalho previa a análise de sapatas, pilares, vigas e lajes. Dada a complexidade e o tempo de desenvolvimento, foi tomada a decisão de focar o âmbito nos elementos fundamentais de fundação e estrutura vertical (sapatas e pilares) e no dimensionamento à flexão de vigas.
 
-Adicionalmente, o dimensionamento de vigas foca-se na flexão simples (armadura longitudinal). Como tal, o dimensionamento de lajes, embora constitua uma parte integrante do Eurocódigo 2, é aqui omitido e constituem o principal tópico para trabalho futuro, conforme detalhado no capítulo da Conclusão.
+O estudo incide sobre secções transversais retangulares de betão armado.
+Para as vigas, considera-se a flexão simples em estado limite último,
+distinguindo-se o dimensionamento da armadura longitudinal e a determinação
+do momento resistente. O primeiro procedimento parte do momento fletor de
+cálculo para obter as áreas de aço requeridas. O segundo utiliza áreas de
+armadura indicadas pelo utilizador para determinar a capacidade resistente
+da secção, tendo em conta as condições de equilíbrio e o comportamento dos
+materiais.
+
+No dimensionamento dos pilares, o problema é tratado como flexão composta
+reta com compressão. O esforço normal e o momento fletor são considerados
+em conjunto, sendo as deformações das armaduras relacionadas com a posição
+do eixo neutro. A determinação das áreas requeridas depende do estado de
+tensão das faces analisadas, razão pela qual o procedimento não se reduz à
+aplicação direta das expressões utilizadas para as vigas.
+
+A aplicação trabalha ao nível da secção transversal. Não efetua a análise
+global de edifícios nem determina os esforços a partir das ações sobre a
+estrutura. Esses esforços são obtidos numa fase anterior do projeto e
+introduzidos pelo utilizador. Também não são objeto deste estudo as
+verificações de estados limites de utilização ou os problemas de
+instabilidade global. O cálculo apresentado corresponde às hipóteses e aos
+limites dos modelos resistentes adotados, pelo que os valores obtidos não
+substituem as restantes verificações exigidas num projeto estrutural.
+
+O Capítulo~3 reúne a fundamentação regulamentar e os modelos de cálculo.
+Algumas matérias aí abordadas, como a durabilidade e o recobrimento das
+armaduras, são necessárias para compreender o projeto de estruturas de
+betão armado, mas não constituem, por si só, uma verificação realizada pela
+aplicação. O Capítulo~4 identifica os procedimentos efetivamente
+traduzidos em algoritmos, enquanto o Capítulo~5 descreve a sua
+implementação. Esta distinção permite separar o enquadramento teórico do
+alcance real da ferramenta desenvolvida.
+
+\subsection{A utilização de IA}
+
+Durante a elaboração da presente dissertação, foram utilizadas ferramentas
+de inteligência artificial (IA) como apoio à pesquisa bibliográfica e ao
+desenvolvimento da aplicação informática. Na pesquisa bibliográfica,
+recorreu-se principalmente ao \textit{Perplexity AI}, com o objetivo de
+localizar informação e identificar referências bibliográficas relacionadas
+com a análise e o dimensionamento de estruturas de betão armado.
+
+No desenvolvimento da aplicação \textit{M.J. Structural Tools}, foi utilizado
+o \textit{ChatGPT} para obter sugestões na identificação de erros de programação e
+na resolução de dificuldades relacionadas com o funcionamento do código.
+A utilização destas ferramentas teve um caráter auxiliar, mantendo-se sob
+a responsabilidade do autor a análise técnica, a verificação dos resultados
+e as decisões tomadas durante o desenvolvimento do trabalho.
 
 \subsection{Estrutura da Dissertação}
-Este documento para além deste capítulo introdutório está estruturado em mais seis capítulos principais:
+
+A dissertação divide-se em sete capítulos. Após esta introdução, seguem-se:
 
 \begin{itemize}
-    \item \textbf{Capítulo 1:} Introdução.
-    \item \textbf{Capítulo 2:} Apresenta o Estado da Arte, detalhando a fundamentação teórica e regulamentar do Eurocódigo 2, os modelos de cálculo e a análise de ferramentas existentes.
-    \item \textbf{Capítulo 3:} Descreve os Modelos de Cálculo teóricos adotados para o dimensionamento de vigas, pilares e sapatas, e para a otimização de armaduras.
-    \item \textbf{Capítulo 4:} Formaliza os modelos teóricos em Algoritmos computacionais, apresentados em pseudocódigo, detalhando a lógica iterativa e de otimização.
-    \item \textbf{Capítulo 5:} Descreve a Implementação Computacional do sistema, detalhando a arquitetura (Python, Django, Camada de Serviços) e a tradução dos algoritmos em código.
-    \item \textbf{Capítulo 6:} Apresenta o processo de teste e validação do software desenvolvido, com recurso a casos de referência da literatura técnica e a testes automatizados.
-    \item \textbf{Capítulo 7:} Apresenta a Conclusão, resumindo os objetivos alcançados, as dificuldades enfrentadas e as propostas de trabalho futuro.
+
+    \item \textbf{Capítulo 2:} Reúne os trabalhos e as abordagens que
+    enquadram o dimensionamento de secções em betão armado. Aborda a
+    evolução dos métodos de cálculo e a utilização de ferramentas
+    informáticas, com atenção às formas de verificar os resultados que
+    essas ferramentas produzem.
+
+    \item \textbf{Capítulo 3:} Apresenta a fundamentação teórica do trabalho.
+    Parte das bases de projeto e das propriedades dos materiais para
+    estabelecer os modelos utilizados na análise das secções de vigas e
+    pilares, incluindo as relações entre deformações, tensões e forças
+    internas.
+
+    \item \textbf{Capítulo 4:} Descreve a passagem dos modelos matemáticos
+    para os algoritmos implementados. São expostos os procedimentos de
+    dimensionamento das vigas, de cálculo do momento resistente e de
+    determinação das armaduras requeridas nos pilares, bem como os métodos
+    numéricos necessários à sua resolução.
+
+    \item \textbf{Capítulo 5:} Descreve o desenvolvimento da
+    \textit{M.J. Structural Tools}. Apresenta a organização da aplicação,
+    os módulos de cálculo e a forma como os dados introduzidos pelo
+    utilizador são tratados. Inclui ainda a apresentação dos resultados,
+    a geração das memórias de cálculo e dos relatórios PDF, assim como a
+    consulta dos cálculos guardados.
+
+    \item \textbf{Capítulo 6:} Confronta os resultados da aplicação com os
+    exercícios de referência e apresenta os testes realizados. As
+    diferenças numéricas e as verificações consideradas são discutidas à
+    luz das hipóteses dos modelos implementados.
+
+    \item \textbf{Capítulo 7:} Retoma os objetivos propostos e apresenta as
+    conclusões retiradas do desenvolvimento e da verificação da aplicação.
+    São igualmente indicadas as limitações do trabalho e as possibilidades
+    de continuação do estudo.
+
 \end{itemize}
 
-Definida a estrutura do documento, o capítulo seguinte inicia o trabalho com a apresentação do estado da arte.
+O capítulo seguinte apresenta o estado da arte que serve de enquadramento
+aos modelos de cálculo e à ferramenta desenvolvida.

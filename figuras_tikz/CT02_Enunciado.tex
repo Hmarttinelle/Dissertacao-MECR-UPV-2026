@@ -1,0 +1,23 @@
+% CT02. Figura vetorial editável. Dimensões em cm.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth,line width=0.65pt]
+\tikzset{cota/.style={<->,thin},aux/.style={thin},rotulo/.style={fill=white,inner sep=1.5pt}}
+\draw (0,0) rectangle (2.0800,4.0);
+\draw[aux] (0,4.07) -- (0,4.65);
+\draw[aux] (2.08,4.07) -- (2.08,4.65);
+\draw[cota] (0,4.45) -- node[above] {$b=26\,\mathrm{cm}$} (2.08,4.45);
+\draw[aux] (-1.6,0) -- (-.08,0);
+\draw[aux] (-1.6,4.0) -- (-.08,4.0);
+\draw[aux] (-1.6,0.48) -- (-.08,0.48);
+\draw[cota] (-1.4,0) -- node[rotulo,rotate=90] {$h= 50^{\ast}\,\mathrm{cm}$} (-1.4,4.0);
+\draw[cota] (-.65,0.48) -- node[rotulo,rotate=90] {$d=44\,\mathrm{cm}$} (-.65,4.0);
+\fill (0.35,0.48) circle (2pt);
+\fill (1.73,0.48) circle (2pt);
+\node[above] at (1.04,0.54) {$A_{st}$};
+\node[anchor=west] at (5.3,4.0) {\textbf{Dados do enunciado}};
+\node[anchor=west] at (5.3,3.52) {$M_{Ed}=185\,\mathrm{kN\,m}$};
+\node[anchor=west] at (5.3,3.04) {$f_{ck}=25\,\mathrm{MPa}$};
+\node[anchor=west] at (5.3,2.56) {$f_{yk}=500\,\mathrm{MPa}$};
+\node[anchor=west] at (5.3,2.08) {$\alpha_{cc}=0,85$ (aplicação)};
+\node[anchor=west] at (5.3,1.6) {Determinar $A_{st}$.};
+\node[anchor=west,font=\footnotesize] at (-1.6,-.75) {Cotas em cm.};
+\end{tikzpicture}

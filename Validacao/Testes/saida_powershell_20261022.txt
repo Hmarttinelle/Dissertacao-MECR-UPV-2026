@@ -1,0 +1,34 @@
+Transcrição da saída do PowerShell disponibilizada pelo autor em 22-10-2026. Não inclui confirmação automática do commit Git.
+
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\Utilizador\Desktop\Dissertação Reformulação\MJ_Structural_Tools_v1.2_Final> python manage.py test calculos
+Found 37 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (0 silenced).
+.......
+
+(process:29492): GLib-GIO-WARNING **: 10:29:48.714: Unexpectedly, UWP app `Clipchamp.Clipchamp_4.7.10020.0_x64__yxz26nhyzhsrt' (AUMId `Clipchamp.Clipchamp_yxz26nhyzhsrt!App') supports 41 extensions but has no verbs
+
+(process:29492): GLib-GIO-WARNING **: 10:29:48.729: Unexpectedly, UWP app `Microsoft.ScreenSketch_11.2608.41.0_x64__8wekyb3d8bbwe' (AUMId `Microsoft.ScreenSketch_8wekyb3d8bbwe!App') supports 29 extensions but has no verbs
+
+(process:29492): GLib-GIO-WARNING **: 10:29:48.851: Unexpectedly, UWP app `OpenAI.Codex_26.1016.6573.0_x64__2p2nqsd0c76g0' (AUMId `OpenAI.Codex_2p2nqsd0c76g0!App') supports 8 extensions but has no verbs
+
+(process:29492): GLib-GIO-WARNING **: 10:29:48.860: Unexpectedly, UWP app `Microsoft.OutlookForWindows_1.2026.1013.100_x64__8wekyb3d8bbwe' (AUMId `Microsoft.OutlookforWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows') supports 5 extensions but has no verbs
+..............................
+----------------------------------------------------------------------
+Ran 37 tests in 1.483s
+
+OK
+Destroying test database for alias 'default'...
+
+
+--- Identificação adicional do ambiente, fornecida pelo autor ---
+Os comandos seguintes foram executados na mesma pasta de trabalho, conforme a transcrição fornecida.
+PS C:\Users\Utilizador\Desktop\Dissertação Reformulação\MJ_Structural_Tools_v1.2_Final> git rev-parse HEAD
+33232d20d754efdaa6f2007f911904eb49849776
+PS C:\Users\Utilizador\Desktop\Dissertação Reformulação\MJ_Structural_Tools_v1.2_Final> python --version
+Python 3.13.14
+
+Nota: estes comandos não comprovam, isoladamente, a ausência de modificações locais não submetidas a commit.

@@ -1,276 +1,435 @@
 
-Este capítulo descreve o processo de implementação dos algoritmos de dimensionamento, detalhados nos capítulos anteriores. 
-Descreve-se a seguir a arquitetura aplicação desenvolvida, as tecnologias utilizadas e a tradução da lógica de cálculo em código python.
+\makeatletter
+\providecommand{\refcapquatro}[2]{%
+  \@ifundefined{r@#1}{#2}{\ref{#1}}%
+}
+\makeatother
 
-\subsection{Arquitetura e tecnologia}
-O desenvolvimento e implementação da aplicação baseia-se numa arquitetura modular, dividida entre o \textit{Backend}, onde se integra a lógica de cálculo e de dados, 
-e o \textit{Frontend}, onde se integra a interface de interação entre utilizador e aplicação, ver a estrutura de ficheiros apresentada em Listagem 5.
+% CAPÍTULO 5 — IMPLEMENTAÇÃO COMPUTACIONAL DA APLICAÇÃO
 
-\subsubsection{Arquitetura MVT e Serviços}
-A aplicação foi construída sobre a framework web Django \cite{DjangoDocs} e \cite{antoniomele}, baseada na linguagem Python. 
-O Django adota o padrão de desenho de software Modelo-Vista-Template (MVT), que promove o desenvolvimento rápido e um \textit{design} pragmático através da separação de responsabilidades. 
-No contexto desta aplicação, o padrão MVT organiza-se da seguinte forma:
+A aplicação \textit{M.J. Structural Tools} reúne num ambiente web os procedimentos de análise de secções de betão armado desenvolvidos nesta dissertação. O Capítulo~3 apresentou os modelos resistentes e o Capítulo~4 descreveu os algoritmos que os concretizam. Neste capítulo examina-se a implementação informática, desde a introdução de dados até à apresentação dos resultados, à consulta do histórico e à produção dos relatórios.
 
-%\begin{enumerate}
-    \begin{enumerate}
-        \item \textbf{Modelo (Model):} É a camada de acesso aos dados. Define a estrutura da base de dados através de classes Python simples, abstraindo a complexidade de transacionar SQL diretamente. Na aplicação desenvolvida, os modelos gerem, por exemplo, o registo do histórico de cálculos do utilizador (\texttt{HistoricoCalculo}) e as configurações visuais do sistema (\texttt{SystemConfiguration}).
-        \item \textbf{Vista (View):} É o "cérebro" da resposta web. Recebe o pedido HTTP feito pelo utilizador (por exemplo, a submissão do formulário de dimensionamento de uma viga), orquestra o processamento desses dados (comunicando com os Modelos ou com a camada de Serviços) e, no final, seleciona qual o Template a ser renderizado com os resultados da operação para devolver como resposta.
-        \item \textbf{Template:} Corresponde à camada de apresentação ao utilizador (frontend). Consiste em ficheiros HTML dinâmicos que utilizam uma linguagem de \textit{tags} própria (Django Template Language) para colocar as variáveis calculadas geradas pela Vista no sítio certo do interface gráfico.
-    \end{enumerate}
-%\end{enumerate}
+O âmbito computacional abrange o dimensionamento teórico de vigas retangulares em flexão simples, a determinação do momento resistente dessas secções para áreas de armadura fornecidas e o dimensionamento de pilares retangulares em flexão composta reta com compressão. O capítulo descreve a M.J. Structural Tools v1.2, os seus serviços de cálculo e as interfaces apresentadas nas figuras. Os resultados numéricos são verificados no Capítulo~6.
 
-Para fazer face à especificidade de engenharia do presente trabalho, a arquitetura MVT padrão do Django foi complementada por uma camada de \textbf{Serviços} explícita. Esta decisão arquitetural visa encapsular a pesada complexidade matemática dos algoritmos de dimensionamento estrutural, isolando-a da lógica de encaminhamento web das \textit{Views}. Esta abordagem modular garante um código mais testável, escalável e com uma clara separação de responsabilidades, e encontra-se ilustrada na Figura \ref{fig:arquitetura_mvt_cap5}.
+\subsection{Arquitetura da aplicação}
+\label{sec:arquitetura_aplicacao}
+
+A arquitetura foi organizada de modo a separar o processamento dos pedidos web dos serviços que executam as operações de cálculo. A interface recolhe as entradas do utilizador e apresenta as saídas, enquanto os serviços recebem parâmetros já convertidos e devolvem resultados estruturados. Esta separação permite utilizar os mesmos resultados na página de cálculo, no histórico e nos relatórios, sem repetir a resolução das equações apenas para desenhar as figuras.
+
+\subsubsection{Arquitetura MVT e camada de serviços}
+\label{sec:arquitetura_mvt_servicos}
+
+A aplicação segue o padrão \textit{Model--View--Template} (MVT) do Django. As rotas definidas em \texttt{calculos/urls.py} encaminham os pedidos HTTP; as funções de \texttt{views.py} interpretam os dados submetidos, chamam os serviços adequados e organizam a resposta. Os modelos de \texttt{models.py} representam os registos persistentes, que são lidos e escritos através do ORM do Django. Os \textit{templates} compõem as páginas apresentadas no navegador \parencite{django52,mele2024django}.
+
+O núcleo estrutural está concentrado em \texttt{viga\_service.py} e \texttt{pilar\_service.py}. O primeiro executa os dois modos de cálculo da viga, distinguindo as áreas de armadura requeridas da resistência correspondente a áreas introduzidas. O segundo determina as áreas de armadura requeridas no pilar sujeito a \(N_{Ed}\) e \(M_{Ed}\). A construção dos diagramas de secção e deformações utiliza ainda o serviço específico de representação geométrica. A preparação dos dados persistentes é apoiada pelo serviço de histórico. Outras funções auxiliares tratam da formatação matemática e da normalização das descrições usadas na memória de cálculo. Estas rotinas correspondem, respetivamente, a \texttt{secao\_\allowbreak deformacoes\_\allowbreak service.py} e \texttt{historico\_\allowbreak service.py}.
+
+A vista não executa diretamente as equações resistentes. Recebe um resultado com as grandezas calculadas, o estado do processamento, a memória e os dados necessários à apresentação. Quando as condições de gravação são satisfeitas, esse resultado é registado no histórico. As rotinas de apresentação podem posteriormente reconstruir os SVG a partir do estado numérico, sem voltar a dimensionar a secção.
+
+\subsubsection{Representação da arquitetura}
+\label{sec:representacao_arquitetura}
+
+A Figura~\ref{fig:arquitetura_mvt_cap5} representa a organização da M.J. Structural Tools v1.2, desde a interface e as vistas Django até aos serviços, aos modelos persistentes e à produção de relatórios. As setas representam o encaminhamento funcional da informação, não uma sequência obrigatória de execução de todos os componentes em cada pedido.
 
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=1\textwidth]{Figuras/arquitetura_mvt.png}
-  \caption{Diagrama da arquitetura MVT + Serviços da aplicação desenvolvida.}
-  \label{fig:arquitetura_mvt_cap5}
+    \centering
+    \includegraphics[width=1\linewidth,height=0.59\textheight,keepaspectratio]{Figuras/Capitulo5/arquitetura_atual.png}
+    \caption{Arquitetura funcional da aplicação, com separação entre a camada Django, os serviços estruturais e a persistência.}
+    \label{fig:arquitetura_mvt_cap5}
 \end{figure}
 
-\subsubsection{Tecnologias Backend}
-\begin{enumerate}
-    \item \textbf{Python 3.10} \cite{PythonDocs}: linguagem base, adequada a cálculos numéricos.
-    \item \textbf{Django ORM}: abstrai operações SQL para modelos como \texttt{HistoricoCalculo}.
-    \item \textbf{Serviços modulares}: lógica EC2 isolada em \texttt{services/}, facilitando testes unitários.
-\end{enumerate}
+O armazenamento dos resultados é independente do desenho das figuras. Os SVG são criados pelas rotinas gráficas associadas aos serviços, e o documento PDF é produzido pela conversão do template HTML através do WeasyPrint. Esta organização procura manter a memória de cálculo e a representação gráfica ligadas ao mesmo resultado numérico.
 
-\subsubsection{Tecnologias Frontend}
-\begin{enumerate}
-\item \textbf{Templates Django}: HTML dinâmico com injeção de dados dos serviços.
-\item \textbf{CSS3}: variáveis personalizáveis para temas claro/escuro.
-\item \textbf{SVG}: geração vetorial de desenhos técnicos \cite{DaileySVG}.
-\item \textbf{JavaScript}: validação de formulários e interatividade \cite{PortelaAvancado,MDNWeb}.
-\end{enumerate}
+\subsubsection{Tecnologias utilizadas}
+\label{sec:tecnologias_utilizadas}
 
-\newpage
-\begin{lstlisting}[basicstyle=\ttfamily\normalsize, moredelim={[is][\color{blue}\bfseries]{@}{@}}, morecomment={[l]\#}, commentstyle=\color{codegreen}\itshape, caption={Estrutura de ficheiros do projeto Django}, label={lst:estrutura_1}]
+O projeto utiliza Python para a implementação dos procedimentos computacionais e Django para a componente web. A base de dados é SQLite e os relatórios são gerados com WeasyPrint. A Tabela~\ref{tab:tecnologias_cap5} reúne as tecnologias identificadas no projeto e na documentação da M.J. Structural Tools v1.2 \parencite{python313,django52,weasyprint651}.
 
-@TeseFinal/@
+\begin{table}[H]
+\centering
+\caption{Tecnologias utilizadas na implementação computacional.}
+\label{tab:tecnologias_cap5}
+\small
+\begin{tabular}{|p{2.6cm}|p{2.2cm}|p{8.6cm}|}
+\hline
+\textbf{Tecnologia} & \textbf{Versão} & \textbf{Utilização na aplicação} \\
+\hline
+Python & 3.13  & Implementação das vistas, dos modelos e dos serviços de cálculo. \\\hline
+Django & 5.2.4 & Encaminhamento HTTP, templates, formulários e ORM. \\\hline
+SQLite & Backend SQLite & Armazenamento do histórico e das configurações. \\\hline
+HTML, CSS e JavaScript & Não aplicável & Formulários, organização visual e interações no navegador. \\\hline
+SVG & Não aplicável & Diagramas gerados a partir dos resultados dos cálculos. \\\hline
+WeasyPrint & 65.1 & Conversão do relatório HTML em PDF. \\\hline
+Pillow & 11.0.0 & Tratamento dos campos de imagem de configuração. \\\hline
+python-dotenv & 1.1.1 & Leitura das variáveis de ambiente em \texttt{settings.py}. \\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+A lista de dependências inclui ainda \texttt{WhiteNoise}, \texttt{Gunicorn} e dependências de suporte ao Django. A presença destas bibliotecas não significa que cada uma participe em todas as operações de cálculo. O SQLite simplifica a instalação e a consulta dos registos; a presente investigação não inclui medições específicas de desempenho sob elevada concorrência \parencite{sqliteDocumentation}.
+
+\subsubsection{Organização dos principais ficheiros}
+\label{sec:organizacao_ficheiros}
+
+A Listagem~\ref{lst:estrutura_1} apresenta os componentes mais diretamente relacionados com os procedimentos descritos. A listagem não inclui os ficheiros gerados automaticamente, os recursos estáticos individuais nem as migrações, por não serem necessários à descrição da estrutura principal.
+
+\begin{lstlisting}[
+basicstyle=\ttfamily\normalsize,
+moredelim={[is][\color{blue}\bfseries]{@}{@}},
+morecomment={[l]\#},
+commentstyle=\color{codegreen}\itshape,
+caption={Organização dos principais ficheiros da aplicação.},label={lst:estrutura_1}]
+
+@M.J_Structural_Tools/@
 |-- manage.py
 |-- requirements.txt
 |-- @projeto_estrutural/@
 |   |-- settings.py
 |   |-- urls.py
 |   |-- wsgi.py
-|   |-- asgi.py
-|-- @calculos/@
-    |-- models.py                   # Base de Dados
-    |-- views.py                    # Controlador HTTP
+|   `-- asgi.py
+`-- @calculos/@
     |-- urls.py
+    |-- views.py
+    |-- models.py
     |-- forms.py
+    |-- context_processors.py
     |-- tests.py
-    |-- @services/@                   # Camada de Servicos
-        |-- viga_service.py
-        |-- pilar_service.py
-        |-- sapata_service.py
-        |-- armadura_service.py
-    |-- @templates/calculos/@          # Interface
-    |   |-- base.html
+    |-- @services/@
+    |   |-- viga_service.py
+    |   |-- pilar_service.py
+    |   |-- secao_deformacoes_service.py
+    |   |-- historico_service.py
+    |   |-- formatacao_matematica.py
+    |   `-- nomenclatura_service.py
+    `-- @templates/calculos/@
     |   |-- index.html
     |   |-- viga_dimensionamento.html
     |   |-- pilar_dimensionamento.html
-    |   |-- sapata_dimensionamento.html
     |   |-- historico.html
     |   |-- historico_detalhe.html
     |   |-- configuracao.html
-    |   |-- relatorio_pdf.html
-    |-- @static/calculos/@            # Temas visuais
+    |   `-- relatorio_pdf.html
+    |-- @static/calculos/@
         |-- style.css
-        |-- @icons/@
-            |-- artic.svg
-            |-- encab.svg
-            |-- livre.svg
+        |-- viga.jpg
+        |-- pilar.jpg
 \end{lstlisting}
 
-\subsection{Implementação dos algoritmos}
+A leitura dos serviços e das vistas permite estabelecer a correspondência entre as funções que calculam as grandezas resistentes e as que preparam a sua apresentação. Esta distinção é relevante porque a mesma página da viga disponibiliza dois modos de utilização, enquanto o módulo do pilar executa um único procedimento de dimensionamento.
 
-A tradução dos modelos teóricos, apresentados no capítulo 4, para código Python são seguidamente apresentados:
+\subsubsection{Disponibilização do código-fonte e controlo de versões}
+\label{sec:repositorio_codigo}
 
-\begin{enumerate}
-    \item Algoritmo 1 - viga:\\
-    O \texttt{viga\_service.py} implementa o dimensionamento completo à flexão simples. O algoritmo inicia-se com a verificação dos limites de ductilidade, momento reduzido $\mu$. A sua principal característica é o ciclo de \textit{refinamento automático}. Após uma estimativa inicial, o sistema identifica o diâmetro da solução ótima e, se este diferir do assumido, recalcula a altura útil $d$, e a área de aço para betão necessária, garantindo total coerência entre o cálculo e a solução construtiva. Por fim, valida a área obtida comparando-a com a armadura mínima regulamentar.
+O código-fonte da aplicação \textit{M.J. Structural Tools v1.2} está disponibilizado num repositório público no GitHub, que permite consultar os ficheiros implementados e o histórico de alterações: \url{https://github.com/Hmarttinelle/M.J_Structural_Tools}.
+Em 21 de outubro de 2026, o último \textit{commit} da rama \texttt{main} tinha o identificador \texttt{33232d20d754efdaa6f2007f911904eb49849776}, registado às 11h13 UTC, com a mensagem «Limpeza da documentação em docs e ajustes nos serviços e página inicial». O código-fonte deste trabalho fica assim associado aos resultados de verificação e validação apresentados no Capítulo~6 \parencite{silva2026mjstructuraltools}.
 
-    \item Algoritmo 2 - pilar:\\
-    O \texttt{pilar\_service.py} contém a lógica para a análise de estabilidade. Verifica a esbelteza $\lambda$, e, se necessário, aplica o Método da Curvatura Nominal para calcular os efeitos de segunda ordem. A função \texttt{\_dimensionar\_pilar\_rigoroso} utiliza um método numérico iterativo para encontrar a profundidade do eixo neutro e o momento resistente da secção.
+\subsection{Requisitos da aplicação}
+\label{sec:requisitos_aplicacao}
 
-    \item Algoritmo 3 - sapata:\\
-    O \texttt{sapata\_service.py} reflete a dupla iteração sequencial.
-    Primeiro, um ciclo geotécnico (SLS) ajusta as dimensões em planta $A$ e $B$ até satisfazer as tensões no solo. Segundo, um ciclo estrutural (ELU) incrementa a altura $d$, até verificar a segurança ao punçoamento sem armadura específica.
+Os requisitos decorrem das funcionalidades implementadas nas vistas, nos serviços e nas interfaces. Descrevem operações observáveis da aplicação, distinguindo o cálculo de áreas de armadura requeridas da determinação da capacidade resistente de uma secção com armaduras conhecidas.
 
-    \item Algoritmo 4 - otimização:\\
-    A lógica de seleção da armadura está implementada em \texttt{armadura\_service.py}, para vigas e pilares, e integrada no serviço das sapatas. O algoritmo gera todas as combinações possíveis de varões comerciais, filtra-as pelo cumprimento das áreas e dos espaçamentos regulamentares, e seleciona automaticamente a solução com menor consumo de aço.
-\end{enumerate}
+\subsubsection{Requisitos funcionais}
+\label{sec:requisitos_funcionais}
 
-\subsection{Funcionalidades gráficas entre outras}
-Para além do cálculo numérico, implementaram-se lógicas específicas para a geração de outputs profissionais.
+\begin{table}[H]
+\centering
+\caption{Requisitos funcionais da M.J. Structural Tools v1.2.}
+\label{tab:requisitos_funcionais}
+\footnotesize
+\begin{tabular}{|p{1.55cm}|p{11.75cm}|}
+\hline
+\textbf{ID} & \textbf{Requisito} \\
+\hline
+RF01 & Introduzir a geometria, as propriedades dos materiais e o momento atuante para dimensionar uma viga. \\\hline
+RF02 & Determinar as áreas de armadura longitudinal requeridas na flexão simples. \\\hline
+RF03 & Introduzir a geometria, as propriedades dos materiais, \(N_{Ed}\) e \(M_{Ed}\) para dimensionar um pilar. \\\hline
+RF04 & Determinar as áreas longitudinais requeridas no pilar em flexão composta com compressão. \\\hline
+RF05 & Apresentar os principais resultados e as verificações de cada cálculo. \\\hline
+RF06 & Disponibilizar a memória de cálculo com as expressões e grandezas relevantes. \\\hline
+RF07 & Produzir diagramas SVG da secção, deformações, tensões, forças internas e materiais. \\\hline
+RF08 & Registar os cálculos concluídos com os estados e condições previstos para cada modo. \\\hline
+RF09 & Consultar os cálculos persistidos e os respetivos detalhes. \\\hline
+RF10 & Pesquisar e filtrar o histórico na interface. \\\hline
+RF11 & Eliminar registos do histórico, individualmente ou por seleção. \\\hline
+RF12 & Produzir relatórios PDF para os cálculos disponíveis. \\\hline
+RF13 & Alterar o tema, a cor principal e as imagens de apresentação da aplicação. \\\hline
+RF14 & Apresentar mensagens de erro perante entradas inválidas. \\\hline
+RF15 & Comunicar situações em que as condições resistentes ou os limites adotados não são satisfeitos. \\\hline
+RF16 & Introduzir as áreas de armadura de uma viga para calcular a sua capacidade resistente. \\\hline
+RF17 & Determinar \(M_{Rd}\) e, quando é fornecido \(M_{Ed}\), apresentar a verificação resistente correspondente. \\
+\hline
+\end{tabular}
+\end{table}
 
-\subsubsection{Lógica de geração da representação gráfica SVG}
-O sistema utiliza o formato SVG (\textit{Scalable Vector Graphics}) para criar os desenhos técnicos \cite{DjangoDocs,DaileySVG,TikZManual,TikZGoncalves}. Ao contrário de uma imagem comum, como uma fotografia, o SVG não é um conjunto de pixeis, mas sim um conjunto de {instruções geométricas, como linhas, círculos e retângulos, definidas matematicamente. O processo de geração é automático e segue uma lógica sequencial que liga os resultados do cálculo ao desenho final.
+Os requisitos RF01 a RF15 abrangem as funcionalidades dos módulos de cálculo. Os RF16 e RF17 referem-se especificamente ao momento resistente, distinguindo este procedimento da determinação das áreas de armadura requeridas.
 
-\subsubsubsection{Ponte entre o cálculo e o desenho - Preparação dos dados}
-Imediatamente após a execução do algoritmo de dimensionamento e de encontrar a solução ótima, ver capítulo 4, o sistema empacota os resultados num dicionário de dados específico, chamado \texttt{dados\_desenho}. Este dicionário atua como um guião ou folha de obra para o desenhador automático, contendo apenas as informações essenciais:
+\subsubsection{Requisitos não funcionais}
+\label{sec:requisitos_nao_funcionais}
 
-\begin{enumerate}
-    \item Geometria:\\
-    As dimensões finais validadas, e.g., $b = \SI{300}{mm}$, $h = \SI{500}{mm}$, para vigas, ou $a = \SI{2.3}{m}$, $b = \SI{2.3}{m}$, para sapatas.
-    \item Armaduras:\\
-    A solução construtiva escolhida, e.g., $n = 4$, $\phi_{lg} = 16$ para pilares ou $\phi = 12$ e $s = \SI{15}{cm}$ para a sapatas.
-    \item Detalhes:\\
-    O recobrimento nominal $c_{nom}$, e diâmetros dos estribos, $\phi$.
-\end{enumerate}
+\begin{table}[H]
+\centering
+\caption{Requisitos não funcionais considerados na análise.}
+\label{tab:requisitos_nao_funcionais}
+\small
+\begin{tabular}{|p{1.55cm}|p{11.75cm}|}
+\hline
+\textbf{ID} & \textbf{Requisito} \\
+\hline
+RNF01 & Apresentar os dados e resultados com identificação das unidades. \\\hline
+RNF02 & Validar as entradas no servidor, independentemente das restrições do navegador. \\\hline
+RNF03 & Manter o código de cálculo separado da apresentação web. \\\hline
+RNF04 & Conservar procedimentos específicos para vigas e pilares. \\\hline
+RNF05 & Tratar as exceções previstas sem apresentar resultados fictícios. \\\hline
+RNF06 & Preservar os dados necessários à consulta posterior dos cálculos elegíveis. \\\hline
+RNF07 & Reproduzir os mesmos resultados para as mesmas entradas e versão de código, dentro da precisão numérica adotada. \\\hline
+RNF08 & Manter testes automatizados para comportamentos selecionados. \\\hline
+RNF09 & Guardar as configurações visuais introduzidas pelo utilizador. \\\hline
+RNF10 & Disponibilizar as operações principais através de uma interface web. \\
+\hline
+\end{tabular}
+\end{table}
 
-O dicionário de dados é enviado para as funções de desenho, garantindo uma representação da secção transversal conforme.
+Estes requisitos descrevem critérios a observar na implementação. Não são apresentados como resultados de ensaios de usabilidade, testes de carga ou certificação do programa. A sua verificação quantitativa, quando aplicável, será tratada no Capítulo~6.
 
-\subsubsubsection{Definição da tela digital - ViewBox}
-Antes de traçar qualquer linha, o código lê as dimensões geométricas, e.g., $b$ e $h$ do pacote de dados e define uma tela digital / virtual. O tamanho desta tela adapta-se dinamicamente às dimensões do elemento contando com uma margem de segurança \textit{padding}, garantindo que o desenho nunca fica cortado, independentemente da secção transversal da viga ter $\SI{20}{cm}$ ou $\SI{1}{m}$ de altura.
+\subsubsection{Matriz de rastreabilidade}
+\label{sec:matriz_rastreabilidade}
 
-\subsubsubsection{Desenho da viga em flexão simples}
-A função \texttt{desenhar\_viga\_svg} lê os dados e desenha por camadas:
-\begin{enumerate}
-    \item O betão:\\
-    Desenha um retângulo de cor cinza com as dimensões exatas $b \times h$ lidas dos dados de entrada.
-    \item Os estribos:\\
-    Calcula as coordenadas internas subtraindo o recobrimento $c_{nom}$ às bordas. Desenha um retângulo transparente com cantos arredondados para simular a dobragem do aço.
-    \item A Armadura principal:\\
-    É lido o número de varões $n$, e o diâmetro $\phi$. Calcula-se o espaço livre dentro do estribo, divide-o por $n-1$ e desenha $n$ círculos de cor preto, com diâmetro proporcional a $\phi$, perfeitamente equidistantes na base da secção.
-\end{enumerate}
+A Tabela~\ref{tab:matriz_rf_1} relaciona os requisitos funcionais com os componentes onde são concretizados. Os nomes das funções correspondem aos serviços e às vistas presentes no código da aplicação; os requisitos relativos à apresentação são associados aos respetivos templates.
 
-\subsubsubsection{Desenho do pilar em flexão composta reta - Simetria}
-O pilar segue a mesma lógica definida anteriormente para vigas. Porém, a colocação dos varões é gerida por um algoritmo de simetria:
-\begin{enumerate}
-    \item Cantos:\\
-    O código coloca automaticamente um varão em cada um dos quatro cantos do estribo.
-    \item Faces laterais:\\
-    Se o cálculo exigir mais do que 4 varões, e.g., 8 varões, o código calcula o espaço disponível entre os cantos e distribui os varões restantes equitativamente pelas quatro faces, assegurando a simetria exigida pelo modelo de cálculo.
-\end{enumerate}
+\begin{table}[H]
+\centering
+\caption{Correspondência entre requisitos e componentes implementados.}
+\label{tab:matriz_rf_1}
+\footnotesize
+\begin{tabular}{|p{1.5cm}|p{5.7cm}|p{6.1cm}|}
+\hline
+\textbf{Req.} & \textbf{Componente responsável} & \textbf{Evidência de implementação} \\
+\hline
+RF01, RF02 & Vista da viga e serviço estrutural & \texttt{viga\_view()}; \texttt{dimensionar\_\allowbreak viga\_\allowbreak flexao\_\allowbreak simples()} \\\hline
+RF03, RF04 & Vista do pilar e serviço estrutural & \texttt{pilar\_view()}; \texttt{dimensionar\_\allowbreak pilar\_\allowbreak flexao\_\allowbreak composta()} \\\hline
+RF05, RF06 & Serviços e templates de resultados & Estruturas \texttt{resultado}, \texttt{verificacoes} e \texttt{passos} \\\hline
+RF07 & Rotinas de apresentação dos serviços & Diagramas SVG da viga e do pilar \\\hline
+RF08 & Vista e serviço de histórico & \texttt{\_\allowbreak salvar\_\allowbreak calculo\_\allowbreak no\_\allowbreak historico()}; \texttt{historico\_\allowbreak service.py} \\\hline
+RF09, RF10 & Página e vista de histórico & \texttt{historico\_view()}; pesquisa e filtros JavaScript \\\hline
+RF11 & Vistas de eliminação & \texttt{historico\_\allowbreak delete\_\allowbreak view()}; \texttt{historico\_\allowbreak delete\_\allowbreak selected\_\allowbreak view()} \\\hline
+RF12 & Gerador de relatório & \texttt{gerar\_\allowbreak relatorio\_\allowbreak pdf\_\allowbreak view()}; WeasyPrint \\\hline
+RF13 & Formulário e modelo de configuração & \texttt{SystemConfigurationForm}; \texttt{SystemConfiguration} \\\hline
+RF14, RF15 & Validação e resposta dos serviços & Verificações das entradas e mensagens de resultado \\\hline
+RF16, RF17 & Vista da viga e serviço resistente & \texttt{calcular\_\allowbreak momento\_\allowbreak resistente\_\allowbreak viga\_\allowbreak flexao\_\allowbreak simples()} \\
+\hline
+\end{tabular}
+\end{table}
 
-\subsubsubsection{Desenho da sapata - Vistas ortogonais}
-Para a sapata, geram-se dois desenhos distintos para facilitar a leitura:
-\begin{enumerate}
-    \item Vista em planta:\\
-    Desenha a sapata, retângulo $a \times b$, e o pilar ao centro. De seguida, lê o espaçamento calculado $s$, e desenha linhas cruzadas, i.e., uma grelha, representando a malha de aço, parando o desenho exatamente nas margens definidas pelo recobrimento.
-    \item Vista em corte:\\
-    Desenha o perfil lateral com a altura $h$. Na base, desenha uma fila de círculos que representam os varões cortados, permitindo ao utilizador visualizar a altura útil $d$, e confirmar que a armadura está corretamente posicionada na zona tracionada.
-\end{enumerate}
+A ligação à fundamentação técnica parte dos modelos do Capítulo~3 e dos algoritmos do Capítulo~4. A tabela identifica componentes implementados, mas não demonstra a correção matemática dos resultados. Essa verificação depende dos exemplos de referência e dos testes do Capítulo~6.
 
-\subsubsection{Lógica de geração de relatórios em  formato PDF}
-A capacidade de exportar uma solução completa é fundamental em engenharia. A app não desenha o PDF do zero. Em vez disso, utiliza uma abordagem de conversão inteligente:
-\begin{enumerate}
-    \item O template de impressão:\\
-    Foi criado um ficheiro HTML específico, \texttt{relatorio\_pdf.html}, que atua como uma folha de papel digital. O template não tem botões nem menus de navegação, apenas o cabeçalho, os dados técnicos formatados e as imagens SVG.
-    \item O motor de conversão:\\
-    Quando o utilizador clica em Exportar PDF, a vista utiliza a biblioteca \textit{WeasyPrint}. Esta ferramenta atua como um navegador invisível, ela lê, o HTML e o CSS do relatório, e imprime-o digitalmente para um ficheiro PDF, preservando a vetorização dos desenhos técnicos.
-\end{enumerate}
+\subsection{Casos de uso}
+\label{sec:casos_uso}
 
-\subsubsection{Histórico de cálculos - Persistência de dados}
-Para garantir que nenhum dimensionamento se perde, a app implementa um mecanismo de persistência:
-\begin{enumerate}
-    \item O diário de bordo - Base de dados:\\
-    O modelo \texttt{HistoricoCalculo} funciona como um arquivo digital. Sempre que um cálculo é concluído com sucesso, o sistema guarda instantaneamente dois pacotes de informação em formato JSON: o \texttt{input\_data}, o que o utilizador inseriu, e o \texttt{resultado\_final}, o que o sistema calculou.
-    \item A recuperação:\\
-    Quando o utilizador acede ao menu "Histórico", o sistema consulta o arquivo \texttt{HistoricoCalculo} e reconstrói a lista de todos os cálculos passados, permitindo reabrir qualquer um deles e ver os detalhes exatos como se tivessem acabado de ser gerados.
-\end{enumerate}
+A página inicial, apresentada na Figura~\ref{fig:menu_principal_cap5}, permite aceder aos módulos de viga e pilar, ao histórico e às opções de configuração. O módulo da viga distingue as duas operações através do seletor de modo disponível na própria página.
 
-\subsubsection{Personalização da interface - \textit{Context processor}}
-A funcionalidade que permite ao utilizador mudar o tema, claro / escuro, ou a cor principal da aplicação baseia-se num mecanismo global do Django:
-\begin{enumerate}
-    \item Configuração centralizada:\\
-    As preferências do utilizador são guardadas numa tabela única \texttt{SystemConfiguration}.
-    \item Injeção global de estilos:\\
-    Foi criado uma \textit{Context processor}, que é uma função especial que corre antes de cada página carregar. Esta função verifica as configurações guardadas e injeta as variáveis de cor e imagem de fundo diretamente no cabeçalho de todas as páginas HTML. Desta forma, quando o utilizador altera a cor de azul para vermelho, o sistema não precisa de alterar centenas de ficheiros, apenas muda uma variável na base de dados e toda a app reage instantaneamente.
-\end{enumerate}
-
-\subsection{Apresentação da interface e fluxo de utilização}
-\label{sec:interface}
-
-A aplicação foi desenhada para guiar o utilizador através de um fluxo de trabalho lógico. Apresenta-se de seguida o funcionamento de cada módulo, focando-se na introdução de dados. As interfaces completas, com os resultados gerados, podem ser consultadas no Anexo A.
-
-\subsubsection{Menu Principal}
-
-O ponto de entrada é o Menu Principal (Figura \ref{fig:menu_principal}), que centraliza o acesso a todas as funcionalidades do sistema.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{Figuras/Menu_Inicial.jpg}
-    \caption{Menu principal da aplicação com acesso aos módulos de dimensionamento.}
-    \label{fig:menu_principal}
+    \includegraphics[width=1\linewidth,height=0.43\textheight,keepaspectratio]{Figuras/Capitulo5/menu_inicial_atual.png}
+    \caption{Página inicial da M.J. Structural Tools na versão 1.2.}
+    \label{fig:menu_principal_cap5}
 \end{figure}
 
-\newpage
-\subsubsection{Módulo de Vigas}
-\paragraph{Entrada de Dados}
+\subsubsection{CU01 -- Dimensionar uma viga em flexão simples}
 
-O formulário solicita as características geométricas da secção ($b, h$), as propriedades dos materiais (classes de betão e aço) e o esforço de cálculo ($M_{Ed}$) ver Figura \ref{fig:viga_input}.
+O utilizador seleciona \textit{Dimensionamento da armadura} e introduz a largura \(b\), a altura \(h\), a altura útil \(d\), a classe do betão, a classe do aço, o coeficiente \(\alpha_{cc}\) e o momento de cálculo \(M_{Ed}\). A posição da armadura superior \(a'\) pode ser indicada separadamente, quando se pretende considerar uma distância específica à face comprimida. Na ausência desse valor, o serviço adota \(a'=h-d\), fazendo coincidir as distâncias das duas camadas de armadura às respetivas faces da secção. Esta regra não constitui um cálculo automático de recobrimento. A Figura~\ref{fig:caso_uso_viga} apresenta o formulário utilizado.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    {\includegraphics[width=0.89\textwidth]{Figuras/Viga.jpg}}
-    \caption{Formulário de entrada de dados para o dimensionamento de elementos do tipo viga.}
-    \label{fig:viga_input}
+    \includegraphics[width=0.91\linewidth,height=0.57\textheight,keepaspectratio]{Figuras/Capitulo5/viga_dimensionamento_atual.png}
+    \caption{Formulário de dimensionamento teórico da viga em flexão simples.}
+    \label{fig:caso_uso_viga}
 \end{figure}
 
-\paragraph{Visualização de Resultados}
-Após o cálculo iterativo, a aplicação apresenta a solução ótima de armadura e o desenho vetorial da secção. A visualização completa da interface com os resultados encontra-se no apêndice I.
+Após a submissão, \texttt{viga\_view()} converte os valores e invoca \texttt{dimensionar\_\allowbreak viga\_\allowbreak flexao\_\allowbreak simples()}. O serviço determina as áreas longitudinais requeridas e as verificações previstas no modelo. A apresentação da solução teórica é preparada em seguida, incluindo a memória de cálculo e os diagramas. O resultado concluído é identificado internamente com o estado parcial, que aqui não significa interrupção do processamento: distingue uma área requerida de uma secção com armaduras fornecidas cuja resistência tenha sido avaliada. O cálculo pode ser guardado no histórico quando satisfaz as condições de elegibilidade definidas na vista.
 
-\subsubsection{Módulo de Pilares}
+A Figura~\ref{fig:validacao_momento_viga} documenta uma situação concreta de validação do formulário: ao tentar executar o dimensionamento sem preencher o momento de cálculo, o navegador assinala o campo obrigatório. Esta validação HTML5 antecede o envio normal do formulário, mas não substitui as verificações efetuadas pela aplicação no servidor.
 
-\paragraph{Entrada de Dados}
-Além da geometria e materiais, o utilizador define as condições de fronteira no topo e na base através de ícones gráficos, essenciais para o cálculo da esbeltez, ver Figura \ref{fig:pilar_input}.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    {\includegraphics[width=0.88\textwidth]{Figuras/Pilar.jpg}}
-    \caption{Formulário de entrada de dados para o dimensionamento de elementos do tipo pilar, com seleção visual das condições de apoio.}
-    \label{fig:pilar_input}
+    \includegraphics[width=0.94\linewidth,height=0.45\textheight,keepaspectratio]{Figuras/Capitulo5/Viga_Validacao_Momento.png}
+    \caption{Validação de um campo obrigatório no formulário de dimensionamento da viga: ausência de $M_{Ed}$ antes da submissão.}
+    \label{fig:validacao_momento_viga}
 \end{figure}
 
-\paragraph{Visualização de Resultados}
-O sistema apresenta a verificação de instabilidade e a armadura simétrica calculada. O desenho gerado ilustra a distribuição dos varões nas quatro faces. A interface de resultados pode ser consultada no no apêndice J.
+Uma entrada não convertível, uma geometria incompatível ou uma condição fora do domínio tratado origina uma mensagem de erro. Quando o cálculo fornece áreas requeridas mas identifica um limite resistente ou regulamentar não satisfeito, essa circunstância deve ser lida nas verificações, sem a confundir com uma solução construtiva aprovada.
 
-\subsubsection{Módulo de Sapatas}
+\subsubsection{CU02 -- Determinar o momento resistente de uma viga em flexão simples}
+\label{sec:caso_uso_momento_resistente}
 
-\paragraph{Entrada de Dados}
-O utilizador introduz a tensão admissível do solo ($\sigma_{adm}$), as dimensões do pilar e os esforços atuantes ($N_{Ed}, M_{Ed}$).
+No modo \textit{Momento resistente} (Figura~\ref{fig:caso_uso_viga_momento}), o utilizador introduz as dimensões da secção, os materiais e a área da armadura tracionada \(A_{st}\). A área comprimida \(A_{sc}\) pode ser omitida, sendo nesse caso considerada nula. Quando \(A_{sc}>0\), torna-se obrigatório indicar a posição \(a'\) dessa armadura em relação à face comprimida; sem esta distância, o serviço não prossegue o cálculo. O momento de cálculo \(M_{Ed}\) é facultativo e, quando fornecido, destina-se apenas à comparação com o momento resistente \(M_{Rd}\), não alterando o seu valor.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    {\includegraphics[width=0.9\textwidth]{Figuras/Sapata.jpg}}
-    \caption{Formulário de entrada de dados para o dimensionamento de elementos do de sapata isolada.}
-    \label{fig:sapata_input}
+    \includegraphics[width=0.89\linewidth,height=0.56\textheight,keepaspectratio]{Figuras/Capitulo5/viga_momento_atual.png}
+    \caption{Formulário de cálculo do momento resistente de uma viga com áreas de armadura fornecidas.}
+    \label{fig:caso_uso_viga_momento}
 \end{figure}
 
-\paragraph{Visualização de Resultados}
+A vista chama \texttt{calcular\_\allowbreak momento\_\allowbreak resistente\_\allowbreak viga\_\allowbreak flexao\_\allowbreak simples()} e encaminha o resultado para a rotina de apresentação. Obtêm-se \(M_{Rd}\), o estado das armaduras, as verificações e os gráficos associados à secção. Se \(M_{Ed}\) tiver sido introduzido, a interface informa se a condição \(M_{Ed}\leq M_{Rd}\) é satisfeita. O momento atuante não modifica o cálculo de \(M_{Rd}\); serve apenas como valor de comparação. Os cálculos concluídos neste modo são registados com estado \texttt{Sucesso}; esta designação interna identifica a conclusão do processamento e não deve, por si só, ser interpretada como aprovação de todas as verificações resistentes.
 
+\subsubsection{CU03 -- Dimensionar um pilar em flexão composta com compressão}
 
-O resultado final inclui as dimensões em planta otimizadas e a altura verificada ao punçoamento, acompanhadas pelas vistas em planta e corte. A interface completa com estes resultados é apresentada no apêndice K.
+O módulo do pilar recebe a geometria \(b\), \(h\), \(d\) e \(a\), as classes do betão e do aço, \(\alpha_{cc}\), o esforço normal de compressão \(N_{Ed}\) e o momento fletor \(M_{Ed}\). As cotas das armaduras são introduzidas diretamente, em centímetros. A Figura~\ref{fig:caso_uso_pilar} documenta a disposição atual destes campos.
 
-\subsubsection{Ferramentas de Gestão}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.91\linewidth,height=0.57\textheight,keepaspectratio]{Figuras/Capitulo5/pilar_dimensionamento_atual.png}
+    \caption{Formulário de dimensionamento do pilar em flexão composta com compressão.}
+    \label{fig:caso_uso_pilar}
+\end{figure}
 
-\paragraph{Histórico de Cálculos}
+A função \texttt{pilar\_view()} prepara as entradas e chama a rotina de dimensionamento definida em \texttt{pilar\_service.py}. O serviço determina a posição do eixo neutro e as áreas longitudinais requeridas, respeitando as hipóteses de compatibilidade e equilíbrio descritas nos capítulos anteriores. A vista identifica a solução teórica concluída com o estado \texttt{Parcial}, prepara a memória e os diagramas e regista os dados elegíveis no histórico. Esta operação refere-se à análise da secção para as ações fornecidas; não compreende uma avaliação autónoma dos efeitos globais de estabilidade.
 
-Todos os dimensionamentos são guardados na base de dados. A tabela de histórico permite consultar e recuperar cálculos anteriores com interface completa
-disponível no Apêndice G.
+\subsubsection{CU04 -- Consultar e pesquisar o histórico}
 
-\paragraph{Configuração do Sistema}
+A página de histórico apresenta os registos de vigas e pilares produzidos pelos motores atuais, ordenados pela data de criação. São disponibilizados filtros por elemento e pesquisa textual executada sobre os registos carregados no navegador, sem alterar a informação guardada na base de dados. A Figura~\ref{fig:caso_uso_historico} ilustra a apresentação dos resultados, incluindo a identificação do modo de cálculo, os dados principais e as ações de consulta ou relatório.
 
-O painel de configuração permite ao utilizador personalizar o aspeto visual da aplicação, alternando temas e cores, conforme ilustrado no Apêndice H.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth,height=0.48\textheight,keepaspectratio]{Figuras/Capitulo5/historico_atual.png}
+    \caption{Página de histórico, com consulta, pesquisa, filtros e acesso aos relatórios dos cálculos.}
+    \label{fig:caso_uso_historico}
+\end{figure}
 
-\subsection{Disponibilização da aplicação}
+A consulta de um registo abre a página de detalhe. Os resultados e os diagramas são preparados a partir dos dados numéricos persistidos. Os registos de versões anteriores que não correspondem aos tipos de cálculo atualmente aceites deixam de ser apresentados como cálculos reproduzíveis, permanecendo conservados na base de dados.
 
-A aplicação desenvolvida encontra-se disponibilizada em ambiente web na plataforma PythonAnywhere \cite{PythonAnywhere}, um serviço online de alojamento e execução de aplicações Python que permite publicar aplicações web na cloud. A versão funcional do sistema pode ser acedida online \cite{AppWeb_Tese}.
+\subsubsection{CU05 -- Eliminar cálculos do histórico}
 
-Paralelamente, o código-fonte da aplicação e dos algoritmos de dimensionamento encontra-se versionado no repositório GitHub \cite{RepoGitHub_Tese}. Esta separação entre ambiente de execução e repositório de código contribui para a organização do projeto, para a manutenção futura da aplicação e para a rastreabilidade das alterações efetuadas ao longo do desenvolvimento.
+O utilizador pode eliminar um registo ou vários registos selecionados, após confirmação na interface. As duas operações são submetidas ao servidor através de pedidos POST, protegidos pelo mecanismo CSRF do Django. Na eliminação de vários registos, os identificadores recebidos são verificados antes da operação e a exclusão é executada numa transação atómica, limitada aos cálculos compatíveis com os módulos atuais. A consulta subsequente é reconstruída a partir da base de dados, refletindo o estado após a eliminação.
 
+\subsubsection{CU06 -- Consultar e descarregar um relatório PDF}
 
-\subsection{Integração com análise matricial (Structrun)}
+O relatório pode ser solicitado a partir do histórico ou do detalhe de um cálculo. A vista recupera o registo, reconstrói os elementos gráficos e prepara os campos relevantes para o documento. O template \texttt{relatorio\_pdf.html} é convertido em PDF pelo WeasyPrint. O ficheiro identifica o elemento, o modo de cálculo quando se trata de uma viga e o identificador do registo. O navegador pode apresentar o documento diretamente ou descarregá-lo, mediante a opção escolhida pelo utilizador. A implementação conserva ainda uma rota de compatibilidade para relatórios teóricos da viga guardados em sessão, sem a confundir com um registo persistido.
 
-A aplicação está preparada para integração bidirecional com o Structrun \cite{Structrun} via JSON:
+\subsubsection{CU07 -- Alterar a apresentação visual}
 
-\begin{enumerate}
-\item \textbf{Input}: gera \texttt{input.json} com geometria/nós/elementos.
-\item \textbf{Processo}: invoca Structrun como subprocesso.
-\item \textbf{Output}: lê \texttt{results.json} → alimenta automaticamente $N_\text{Ed}$, $M_\text{Ed}$.
-\end{enumerate}
+Na página de configuração, o utilizador pode selecionar o tema claro ou escuro, definir a cor principal e carregar uma imagem de fundo ou da barra lateral. A Figura~\ref{fig:caso_uso_configuracao} mostra os controlos disponibilizados. A vista utiliza \texttt{SystemConfigurationForm} para validar os dados e gravá-los no modelo \texttt{SystemConfiguration}. O processador de contexto disponibiliza depois os valores aos templates, para manter a apresentação definida pelo utilizador nas diferentes páginas.
 
-Esta cadeia completa (análise → dimensionamento) constitui perspetiva de evolução futura.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.83\linewidth,height=0.57\textheight,keepaspectratio]{Figuras/Capitulo5/configuracao_atual.png}
+    \caption{Página de configuração visual, com seleção de tema, cor principal e imagens de apresentação.}
+    \label{fig:caso_uso_configuracao}
+\end{figure}
+
+\subsection{Fluxo de interação e processamento}
+\label{sec:fluxo_interacao_processamento}
+
+O processamento inicia-se no formulário de viga ou pilar. A vista Django recebe o pedido, identifica o modo de cálculo e converte os valores antes de chamar o serviço correspondente. Quando a operação numérica termina sem erro, as rotinas de apresentação organizam a memória e as representações SVG. O resultado é então guardado no histórico se satisfizer as condições de elegibilidade previstas para o respetivo modo de cálculo. Se os dados não forem admissíveis ou o algoritmo não obtiver uma solução válida, a interface apresenta uma mensagem de erro sem criar um novo registo. A Figura~\ref{fig:fluxo_geral_cap5} sintetiza esta sequência, comum aos três procedimentos.
+
+A determinação das áreas requeridas pode produzir um resultado teórico concluído acompanhado de uma verificação não satisfeita, situação que não deve ser confundida com um erro de processamento. A produção do PDF não faz parte da submissão inicial: é desencadeada posteriormente, a pedido do utilizador, a partir de um cálculo disponível no histórico.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=0.63\textheight,keepaspectratio]{Figuras/Capitulo5/fluxo_processamento_atual.pdf}
+    \caption{Fluxo geral de processamento da M.J. Structural Tools v1.2, com distinção entre cálculo, preparação da apresentação, persistência condicionada e emissão posterior do relatório PDF.}
+    \label{fig:fluxo_geral_cap5}
+\end{figure}
+
+\subsubsection{Validação dos dados}
+\label{sec:validacao_dados_cap5}
+
+Os formulários apresentam indicações de unidades, campos obrigatórios e controlos próprios dos valores esperados. Estas restrições facilitam a introdução dos dados, mas a validação efetiva não depende apenas do navegador. Nas vistas, os valores recebidos são convertidos e as opções de cálculo são verificadas. Os serviços realizam as validações geométricas, materiais e numéricas necessárias ao respetivo procedimento.
+
+Os serviços distinguem uma entrada não admissível de uma solução que foi calculada mas apresenta uma verificação não satisfeita. No dimensionamento da viga, por exemplo, o resultado pode conservar as áreas requeridas e informar que o limite máximo adotado para o aço foi ultrapassado. No cálculo de \(M_{Rd}\), a introdução facultativa de \(M_{Ed}\) conduz a uma verificação adicional, sem alterar a resistência obtida. Estas mensagens permitem interpretar os resultados com base no significado técnico de cada modo.
+
+\subsubsection{Estados de processamento e preparação dos resultados}
+\label{sec:estados_processamento_cap5}
+
+A distinção entre \texttt{Parcial} e \texttt{Sucesso} é utilizada internamente para separar os resultados teóricos de dimensionamento dos resultados de resistência calculada com armaduras conhecidas. 
+
+Um dimensionamento concluído da viga ou do pilar pode ser guardado com \texttt{Parcial} quando a marca \texttt{dimensionamento\_teorico\_concluido} e o tipo de cálculo correspondem às condições previstas. Por sua vez, um cálculo de momento resistente numericamente concluído pode ser guardado com \texttt{Sucesso}, sem que tal dispense a leitura das verificações indicadas no resultado. O estado \texttt{Erro} identifica uma operação que não produziu um resultado válido. A elegibilidade para o histórico é, portanto, definida pelo conjunto destes campos, e não apenas pela palavra utilizada no estado.
+
+\subsection{Persistência, SVG e relatórios}
+\label{sec:persistencia_svg_relatorios}
+
+\subsubsection{Persistência dos resultados}
+\label{sec:persistencia_resultados}
+
+O histórico utiliza o modelo \texttt{HistoricoCalculo}, com a identificação do elemento, a data de criação, os dados de entrada e o resultado estruturado. Os últimos dois conjuntos são guardados em campos \texttt{JSONField}. As configurações visuais pertencem ao modelo \texttt{SystemConfiguration}. A comunicação com SQLite é realizada pelo ORM do Django \parencite{django52,sqliteDocumentation}.
+
+\begin{table}[H]
+\centering
+\caption{Principais campos utilizados na persistência.}
+\label{tab:modelos_persistencia}
+\small
+\begin{tabular}{p{3.25cm}p{3.45cm}p{6.2cm}}
+\hline
+\textbf{Modelo} & \textbf{Campo} & \textbf{Finalidade} \\
+\hline
+\texttt{HistoricoCalculo} & \texttt{elemento} & Identificação do elemento: viga ou pilar. \\
+ & \texttt{timestamp} & Data e hora de criação. \\
+ & \texttt{input\_data} & Valores introduzidos no formulário. \\
+ & \texttt{resultado\_final} & Resultados, verificações e memória de cálculo. \\
+\hline
+\texttt{System}\allowbreak\texttt{Configuration} & \texttt{theme\_mode} & Modo claro ou escuro. \\
+ & \texttt{primary\_color} & Cor principal da interface. \\
+ & \texttt{background\_image} & Imagem de fundo. \\
+ & \texttt{sidebar\_image} & Imagem da barra lateral. \\
+\hline
+\end{tabular}
+\end{table}
+
+A função \texttt{\_\allowbreak salvar\_\allowbreak calculo\_\allowbreak no\_\allowbreak historico()} confirma a elegibilidade do resultado e retira do pedido os campos que não devem ser guardados, incluindo o token CSRF. O serviço \texttt{historico\_\allowbreak service.py} prepara a estrutura a persistir, evitando a duplicação desnecessária dos SVG. A reconstrução gráfica posterior utiliza as variáveis já calculadas; não corresponde a uma nova execução do dimensionamento.
+
+\subsubsection{Geração das representações SVG}
+\label{sec:geracao_svg}
+
+Os diagramas produzidos pela aplicação dão representação gráfica às grandezas discutidas no Capítulo~4. No módulo da viga, a secção transversal e a distribuição linear de deformações são apresentadas na Figura~\refcapquatro{fig:cap4_viga_secao_deformacoes}{4.1}, as tensões na Figura~\refcapquatro{fig:cap4_viga_tensoes}{4.2}, as forças internas na Figura~\refcapquatro{fig:cap4_viga_forcas}{4.3} e os diagramas constitutivos dos materiais na Figura~\refcapquatro{fig:cap4_viga_materiais}{4.4}. Para o pilar, as representações correspondentes encontram-se nas Figuras~\refcapquatro{fig:cap4_pilar_secao_deformacoes}{4.5} a~\refcapquatro{fig:cap4_pilar_materiais}{4.8}.
+
+As funções de geração gráfica recebem as grandezas já determinadas pelos serviços de cálculo e convertem-nas em elementos SVG, incluindo a geometria da secção, os diagramas e as respetivas legendas. No caso da viga, distingue-se a apresentação das armaduras requeridas da representação de uma secção com armaduras fornecidas para o cálculo de \(M_{Rd}\). A construção dos gráficos não exige a repetição do algoritmo resistente.
+
+Na consulta do histórico, os SVG são reconstruídos a partir dos valores numéricos guardados, uma vez que os ficheiros gráficos não são duplicados nos campos de persistência. O mesmo procedimento permite preparar as figuras incluídas nos relatórios PDF. As representações do Capítulo~4 documentam o significado físico das grandezas; esta subsecção descreve a forma como são produzidas e apresentadas pela aplicação.
+
+\subsubsection{Geração dos relatórios PDF}
+\label{sec:geracao_relatorios_pdf}
+
+O relatório é preparado a partir da memória de cálculo e dos dados guardados. A vista reorganiza os campos, formata as expressões matemáticas e prepara os gráficos, passando o contexto a \texttt{relatorio\_pdf.html}. O WeasyPrint converte o documento HTML em PDF \parencite{weasyprint651}. O nome do ficheiro distingue o cálculo de viga em dimensionamento, a determinação do momento resistente e o cálculo do pilar. Quando existe um identificador de histórico, este é incluído no nome do documento.
+
+A geração do PDF constitui uma operação posterior à consulta dos resultados, iniciada por pedido do utilizador. A resposta HTTP permite visualizar o PDF no navegador, ou descarregá-lo mediante o parâmetro \texttt{download=1}. A emissão do relatório não altera os resultados guardados. Esta separação facilita a consulta posterior do mesmo cálculo e mantém a memória coerente com os valores que estiveram na origem dos gráficos.
+
+\subsection{Segurança e integridade do sistema}
+\label{sec:seguranca_sistema}
+
+\subsubsection{Proteção dos pedidos e validação no servidor}
+\label{sec:protecao_pedidos_cap5}
+
+O Django disponibiliza mecanismos de proteção CSRF, aplicados aos formulários que efetuam operações POST. A aplicação utiliza essa proteção e restringe explicitamente a POST as vistas de eliminação individual e de eliminação dos registos selecionados. A eliminação múltipla valida os identificadores, limita a operação aos registos abrangidos pelos módulos atuais e utiliza uma transação atómica.
+
+O uso do ORM evita a construção direta de instruções SQL a partir dos valores introduzidos nos formulários. As validações dos serviços complementam as restrições dos campos HTML. A aplicação possui também configuração por variáveis de ambiente para a chave secreta e para os domínios autorizados; numa instalação pública, os valores efetivos de \texttt{DEBUG} e das restantes opções de produção exigem verificação na instalação utilizada \parencite{django52}.
+
+\subsubsection{Limitações de acesso e integridade dos registos}
+\label{sec:integridade_cap5}
+
+Na M.J. Structural Tools v1.2, o modelo \texttt{HistoricoCalculo} não está associado a contas autenticadas, e as vistas de cálculo e de histórico não aplicam uma separação dos registos por utilizador. As opções de apresentação armazenadas em \texttt{SystemConfiguration} também são partilhadas. Consequentemente, a interface não constitui um sistema multiutilizador com históricos e configurações isolados. Esta limitação deve ser considerada na utilização partilhada e não pode ser suprida apenas pelos mecanismos CSRF.
+
+Os resultados elegíveis são guardados com os dados de entrada e o identificador do tipo de cálculo. A consulta e a emissão de relatórios rejeitam registos cujo tipo não corresponda aos motores atuais. Trata-se de um mecanismo de compatibilidade documental e não de uma nova validação resistente das soluções previamente guardadas.
+
+\subsection{Ambiente e disponibilização online}
+\label{sec:ambiente_disponibilizacao}
+
+\subsubsection{Ambiente de desenvolvimento}
+\label{sec:ambiente_desenvolvimento}
+
+O projeto dispõe de \texttt{manage.py}, das configurações Django em \texttt{settings.py} e do ficheiro \texttt{requirements.txt}, que identifica as dependências Python. O ambiente de execução foi preparado para o desenvolvimento local e para a disponibilização através de um servidor web. As migrações Django controlam a estrutura da base de dados e permitem criar as tabelas necessárias ao histórico e às configurações.
+
+O ficheiro \texttt{calculos/tests.py} contém testes automatizados dos serviços de cálculo e das vistas da aplicação. A sua execução local, que terminou com 37 testes aprovados, e a identificação do commit e da versão do Python estão documentadas na Secção~\ref{sec:cap6_testes_automatizados}.
+
+\subsubsection{Disponibilização no PythonAnywhere}
+\label{sec:pythonanywhere_cap5}
+
+A aplicação \textit{M.J. Structural Tools v1.2} encontra-se disponibilizada na plataforma PythonAnywhere, no endereço \url{https://pv27108.pythonanywhere.com}. O commit de referência, identificado na Secção~\ref{sec:repositorio_codigo}, permite localizar os ficheiros utilizados na descrição dos procedimentos. A disponibilização web permite aceder aos módulos de cálculo através do navegador, não substituindo a validação dos resultados apresentada no Capítulo~6 \parencite{pythonanywhere}.
+
+\subsection{Síntese}
+\label{sec:sintese_cap5}
+
+A implementação informática organiza os cálculos resistentes em serviços independentes da interface web. A viga dispõe de dois percursos distintos, consoante se pretendam determinar áreas requeridas ou avaliar a capacidade resistente de armaduras fornecidas. No pilar, a aplicação calcula as áreas longitudinais requeridas para as ações de compressão e flexão introduzidas. Em ambos os módulos, a memória de cálculo e os diagramas são preparados a partir do mesmo resultado estruturado, que pode ser consultado no histórico e utilizado na emissão dos relatórios.
+
+A descrição da arquitetura, dos requisitos e das interfaces permite identificar os componentes responsáveis pelos procedimentos definidos nos capítulos anteriores. A avaliação da precisão dos resultados, dos limites numéricos e da correspondência com os exercícios de referência é desenvolvida no Capítulo~6.

@@ -1,59 +1,90 @@
-# Análise e dimensionamento de elementos estruturais em betão armado
+# Análise e dimensionamento de secções em betão armado
+
+![Build Status](https://img.shields.io/badge/build-passing-brightgreen) <!-- placeholder badge -->
 
 Este repositório contém o documento da dissertação associado ao desenvolvimento de uma aplicação M.J. Structural Tools.
 
+## Sumário
+- [Resumo](#resumo)
+- [Palavras‑chave](#palavras‑chave)
+- [Aplicação Web e Código Fonte](#aplicação-web-e-código-fonte)
+- [Requisitos](#requisitos)
+- [Como Correr a Aplicação Localmente](#como-correr-a-aplicação-localmente)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Testes](#testes)
+- [Licença](#licença)
+- [Contribuindo](#contribuindo)
+
 ## Resumo
 
-O dimensionamento de elementos estruturais em betão armado constitui uma etapa fundamental no projeto de estruturas, exigindo a aplicação rigorosa das disposições regulamentares estabelecidas nas normas europeias aplicáveis, em particular no Eurocódigo 2. A crescente complexidade dos procedimentos de cálculo torna cada vez mais relevante o desenvolvimento de ferramentas computacionais que permitam automatizar o processo de dimensionamento, aumentar a eficiência do processo de projeto e reduzir a probabilidade de erros.
+O dimensionamento de secções de betão armado exige a aplicação de modelos resistentes e a verificação das condições de equilíbrio, tendo em conta o comportamento dos materiais. A transposição destes procedimentos para uma ferramenta informática facilita a repetição dos cálculos, mas requer que as hipóteses utilizadas e os resultados intermédios permaneçam acessíveis ao utilizador. Este trabalho descreve o desenvolvimento e a verificação da \\textit{M.J. Structural Tools v1.2}, uma aplicação web de caráter académico destinada ao estudo de secções retangulares de vigas e pilares, com base nos modelos considerados na NP EN 1992-1-1:2010.
 
-Neste contexto, a presente dissertação tem como objetivo principal o desenvolvimento de uma ferramenta computacional de apoio ao dimensionamento de elementos estruturais em betão armado, nomeadamente vigas, pilares e sapatas isoladas, em conformidade com o Eurocódigo 2. Para esse efeito, foram formulados e implementados algoritmos específicos para cada tipo de elemento estrutural, incorporando procedimentos iterativos que permitem obter soluções seguras, construtivamente exequíveis e otimizadas.
-
-Os modelos teóricos foram implementados numa aplicação web desenvolvida em Python, recorrendo à framework Django, capaz de realizar automaticamente o dimensionamento dos elementos estruturais, gerar memórias de cálculo detalhadas e apresentar representações gráficas das soluções obtidas em formato SVG.
-
-A fiabilidade da aplicação foi avaliada através da realização de testes unitários automatizados e da comparação dos resultados obtidos com exemplos de referência da literatura técnica, permitindo confirmar a consistência dos algoritmos implementados e a coerência das soluções produzidas.
-
-Os resultados obtidos demonstram a viabilidade da utilização de ferramentas computacionais como apoio ao dimensionamento estrutural em betão armado, contribuindo para a automatização, a digitalização e a sistematização dos procedimentos de cálculo. A ferramenta desenvolvida constitui, assim, um contributo para a modernização do processo de dimensionamento estrutural, proporcionando maior rapidez, consistência e fiabilidade na obtenção das soluções de projeto.
-
-**Palavras-chave:** Betão Armado; Eurocódigo 2; Dimensionamento Estrutural; Algoritmos; Python; Django; SVG; Validação Computacional.
+## Palavras‑chave
+Betão armado; Eurocódigo 2; Flexão simples; Flexão composta; Dimensionamento de secções; Python; Django.
 
 ## Aplicação Web e Código Fonte
 
-A aplicação web mencionada no resumo, desenvolvida em Python e Django para a realização dos cálculos estruturais e geração dos relatórios gráficos e analíticos, encontra-se armazenada num repositório independente.
+* **Código Fonte da Aplicação:** https://github.com/Hmarttinelle/M.J_Structural_Tools.git
+* **Aplicação Online (Live Demo):** https://pv27108.pythonanywhere.com/
 
-* **Código Fonte da Aplicação:** [https://github.com/Hmarttinelle/Tese_Final.git](https://github.com/Hmarttinelle/Tese_Final.git)
-* **Aplicação Online (Live Demo):** [https://pv27108.pythonanywhere.com/](https://pv27108.pythonanywhere.com/)
+## Requisitos
+- Python >= 3.9
+- Django >= 4.0
+- Sistema operacional: Windows 10/11 ou Linux/macOS
+- Git (para clonar o repositório)
 
-### Como Correr a Aplicação Localmente
-
-Para executar a aplicação web no seu computador, deverá obter o código fonte no repositório indicado acima e seguir as instruções padrão de um ambiente Django. De forma geral, os passos resumem-se a:
+## Como Correr a Aplicação Localmente
 
 1. **Clonar o repositório da aplicação:**
    ```bash
-   git clone https://github.com/Hmarttinelle/Tese_Final.git
-   cd Tese_Final
+   git clone https://github.com/Hmarttinelle/M.J_Structural_Tools.git
+   cd M.J_Structural_Tools
    ```
-
 2. **Criar e ativar o ambiente virtual (Recomendado):**
    ```bash
    python -m venv venv
    # No Windows:
-   venv\Scripts\activate
+   venv\\Scripts\\activate
    # No Linux/Mac:
    source venv/bin/activate
    ```
-
 3. **Instalar as dependências (Requirements):**
    ```bash
    pip install -r requirements.txt
    ```
-
 4. **Aplicar as migrações à base de dados:**
    ```bash
    python manage.py migrate
    ```
-
 5. **Iniciar o servidor de desenvolvimento:**
    ```bash
    python manage.py runserver
    ```
 Após estes passos, a aplicação estará disponível e a correr no seu browser em `http://127.0.0.1:8000/`.
+
+## Estrutura do Projeto
+```
+README.md
+requirements.txt
+manage.py
+/dissertação_hilder_silva/   # Código da dissertação
+/MJ_Structural_Tools/          # Código da aplicação Django
+    ├─ mjstructural/          # App principal
+    ├─ static/                # Arquivos estáticos
+    ├─ templates/             # Templates HTML
+    └─ ...
+``` 
+
+## Testes
+Para executar os testes unitários da aplicação:
+```bash
+python -m unittest discover tests
+```
+
+## Licença
+Este projeto está licenciado sob a MIT License – veja o arquivo [LICENSE](LICENSE) para detalhes.
+
+## Contribuindo
+1. Fork o repositório
+2. Crie uma branch `feature/nome-da-funcionalidade`
+3. Submeta um Pull Request

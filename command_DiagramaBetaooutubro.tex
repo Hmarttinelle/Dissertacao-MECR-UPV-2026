@@ -1,0 +1,79 @@
+\newcommand{\diagramaBetaooutubro}[5]{
+    \def\escala{#1}      % escala diagrama
+    \def\epcdois{#2}     % epsilon c 2
+    \def\epcudois{#3}    % epsilon cu 2
+    \def\fcd{#4}         % fcd
+    \def\n{#5}           % n
+
+    %Calculos em x
+    \pgfmathsetmacro{\posepsctres}{\epcdois*0.75}
+    \pgfmathsetmacro{\xMax}{\epcudois + 0.75}
+    \pgfmathsetmacro{\posiEspsilonC}{\epcudois + 0.5}
+    \pgfmathsetmacro{\XetiquetaParabRet}{\epcdois*0.15}
+    \pgfmathsetmacro{\XetiquetaRet}{\epcdois*0.45}
+    
+    % Calculos em y
+    \pgfmathsetmacro{\posiSigmaC}{\fcd + 2}
+    \pgfmathsetmacro{\yMax}{\fcd + 3}
+    \pgfmathsetmacro{\YetiquetaParabRet}{\fcd*0.5}
+    \pgfmathsetmacro{\YetiquetaRet}{\fcd*0.4}
+    
+\begin{tikzpicture}[scale=\escala]
+    % Eixos
+    \begin{axis}[
+        axis lines = middle,
+        axis line style = {
+            -{Stealth[length = 10pt, width = 8pt]},
+            line width = 1.2pt},
+        xticklabels=\empty,
+        yticklabels=\empty,
+        xmin = -0.6, xmax = \xMax,
+        ymin = -2, ymax = \yMax,
+        tick label style={font=\scriptsize},
+        samples = 50,
+        domain = 0:\xMax,
+        clip = true,
+        legend style = {
+            font = \scriptsize,
+            at = {(axis description cs:0,1.1)},
+            anchor = south west},
+        legend cell align = left
+        ] 
+
+        % Grelha
+        %\foreach \x in {1, 2, 3, 4} {
+        %    \addplot[gray!30, thin,forget plot] coordinates {(\x,0) (\x,\limmaxY)};
+        %}
+        %\foreach \y in {2, 4, 6, 8, 10, 12,14} {
+        %    \addplot[gray!30, thin,forget plot] coordinates {(0,\y) (4.5,\y)};
+        %}
+
+        % Etiquetas em xx
+        \node at (axis cs: \posepsctres, -1.25) {$\varepsilon_{c3}$};
+        \node at (axis cs: \epcdois, -1.25) {$\varepsilon_{c2}$};
+        \node at (axis cs: \epcudois, -1.25) {$\varepsilon_{cui}$};
+        \node at (axis cs: \posiEspsilonC, -1.25) {$\varepsilon_c$};
+
+        % Etiquetas em yy
+        \node at (axis cs:       -0.25,  \posiSigmaC) {$\sigma_c$};
+        \node at (axis cs:       -0.25,  \fcd) {$f_{cd}$};
+
+        \node at (axis cs:      \XetiquetaParabRet, \YetiquetaParabRet) {$(a)$};
+  	\node at (axis cs:      \XetiquetaRet, \YetiquetaRet) {$(b)$};
+        
+        % Linhas chamada
+        \addplot[dashed,forget plot] coordinates {(\posepsctres,0) (\posepsctres,\fcd)};
+        \addplot[dashed,forget plot] coordinates {(\epcdois,0) (\epcdois,\fcd)};
+        \addplot[dashed,forget plot] coordinates {(\epcudois,0) (\epcudois, \fcd)};
+        \addplot[dashed,forget plot] coordinates {(\posepsctres,0) (\posepsctres, \fcd)};
+        \addplot[dashed,forget plot] coordinates {(0,\fcd) (\epcdois, \fcd)};
+
+        % Ramos
+        \addplot[forget plot, black, thick] coordinates {(0,0) (\posepsctres,\fcd)};
+ 	\addplot[forget plot, black, thick] coordinates {(\posepsctres,\fcd) (\epcdois,\fcd)};
+        \addplot[domain=0:\epcdois, black, thick] {\fcd*(1-(1-x/\epcdois)^\n)};
+        \addplot[domain=\epcdois:\epcudois, black, thick] {\fcd};
+
+    \end{axis}
+\end{tikzpicture}
+}

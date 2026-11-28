@@ -1,0 +1,38 @@
+% Fluxograma do dimensionamento em flexão composta com compressão.
+% Apresentação simplificada, coerente com os fluxogramas de flexão simples
+% do Capítulo 3. As expressões matemáticas permanecem no texto do capítulo.
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.8cm and 1cm,
+    box/.style={
+        rectangle,
+        draw,
+        minimum width=5.4cm,
+        minimum height=1cm,
+        text width=5.1cm,
+        align=center
+    }
+]
+% Dados e grandezas de cálculo
+\node[box] (inicio) {Flexão composta com compressão\\Dimensionamento\\Dados: $b$, $h$, $d$, $a$, $f_{cd}$, $f_{yd}$, $N_{Ed}$ e $M_{Ed}$};
+\node[box, below=of inicio] (excentricidade) {Excentricidade $e$ (\ref{eq:exc.F.C})\\Intervalo admissível de $X$};
+\node[box, below=of excentricidade] (extensoes) {Extensões $\varepsilon_{sc}$ e $\varepsilon_{st}$ (\ref{eq:ext.F.C})};
+\node[box, below=of extensoes] (tensoes) {Tensões $\sigma_{sc}$ e $\sigma_{st}$\\(\ref{eq:bilinear})};
+\node[box, below=of tensoes] (correcao) {Tensão corrigida $\sigma_{sc}^{*}$\\(\ref{eq:SigmaScCorr})};
+\node[box, below=of correcao] (areas) {Determinar $A_{sc} (\ref{eq:A_scFC})$ e $A_{st} (\ref{eq:A_stFC})$\\Equilíbrio axial\\e de momentos};
+\node[box, below=of areas] (pesquisa) {Pesquisa e refinamento de $X$\\Menor área admissível $A_s$ (\ref{eq:As_SomaFC})};
+\node[box, below=of pesquisa] (decisao) {Existe solução admissível?};
+\node[box,minimum width=3.7cm,text width=3.4cm, below left=of decisao] (resultado) {Apresentar $X$, $A_{sc}$, $A_{st}$ e $A_s$};
+\node[box,minimum width=3.7cm,text width=3.4cm, below right=of decisao] (semSolucao) {Sem solução admissível};
+% Ligações
+\draw[->] (inicio) -- (excentricidade);
+\draw[->] (excentricidade) -- (extensoes);
+\draw[->] (extensoes) -- (tensoes);
+\draw[->] (tensoes) -- (correcao);
+\draw[->] (correcao) -- (areas);
+\draw[->] (areas) -- (pesquisa);
+\draw[->] (pesquisa) -- (decisao);
+\draw[->] (decisao) -- node[midway,above]{sim} (resultado);
+\draw[->] (decisao) -- node[midway,above]{não} (semSolucao);
+\end{tikzpicture}
+\end{center}

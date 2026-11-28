@@ -1,737 +1,515 @@
-\subsection{Introdução}
+\subsection{Objetivo e organização dos casos de teste}
+\label{sec:cap6_introducao}
 
-A validação da aplicação desenvolvida constitui uma etapa essencial para demonstrar a fiabilidade dos algoritmos de dimensionamento implementados para vigas, pilares e sapatas isoladas segundo Eurocódigo EC2 A formulação teórica dos modelos de cálculo e dos critérios normativos foi previamente estabelecida nos Capítulos 3 e 4, pelo que o presente capítulo se centra na verificação prática das entradas, do processamento interno e das saídas produzidas pela aplicação.
+Este capítulo confronta os resultados da aplicação M.J. Structural Tools v1.2 com exercícios resolvidos de Barros e Figueiras \parencite{helenabarros} e de Mosley, Bungey e Hulse \parencite{Mosley}. A comparação incide nas áreas de armadura requeridas e, nos casos de verificação de vigas, no momento resistente. A comparação procura explicar as diferenças observadas, considerando as hipóteses de cálculo de cada resolução.
 
-A estratégia adotada combina dois níveis complementares de validação. Por um lado, recorrem-se a casos de teste automatizados, integrados no ambiente de desenvolvimento, com o objetivo de garantir a consistência do código ao longo da evolução do sistema. Por outro lado, procede-se à comparação detalhada entre os resultados da aplicação e exemplos resolvidos de obras de referência, designadamente Goodchild et al. \cite{Goodchild} e Mosley et al. \cite{Mosley}, permitindo aferir a coerência estrutural e normativa dos resultados obtidos.
+São apresentados nove casos de teste, CT01 a CT09, baseados em sete exercícios bibliográficos distintos. O dimensionamento de vigas é dividido nos ramos de armadura simples e dupla, com dois exemplos em cada ramo. Seguem-se três casos de momento resistente e dois dimensionamentos de pilares em flexão composta com compressão. Os CT05 e CT06 reutilizam as armaduras dos exemplos de Barros e Figueiras: constituem verificações complementares, pois os enunciados originais pedem o dimensionamento, não o cálculo de uma resistência independente. O CT07, baseado no exemplo 4.4 de Mosley, Bungey e Hulse, acrescenta uma comparação com um momento resistente publicado no livro.
 
-\subsection{Metodologia de Teste}
+Os relatórios da aplicação estão reunidos no Apêndice A. Os excertos dos livros encontram-se nos Anexos A a G, separados dos documentos produzidos pela aplicação. Em cada caso identificam-se a origem dos dados, o procedimento de cálculo e os ficheiros que sustentam a comparação. As expressões seguintes limitam-se às etapas necessárias para acompanhar os resultados; o desenvolvimento dos modelos permanece nos Capítulos 3 e 4.
 
-A validação computacional foi estruturada com base em testes unitários automatizados, implementados no ambiente Django. Esta abordagem permite verificar, de forma repetível e objetiva, se as funções responsáveis pelo dimensionamento dos diferentes elementos retornam resultados compatíveis com os valores esperados para um conjunto conhecido de dados de entrada.
+\subsection{Critérios de comparação e rastreabilidade}
+\label{sec:cap6_metodologia}
 
-Cada teste define previamente a geometria, os materiais, os carregamentos e os parâmetros regulamentares do elemento estrutural a analisar, executando depois o serviço de cálculo correspondente. Os resultados produzidos são comparados com valores de referência, obtidos por resolução manual ou extraídos de exemplos académicos reconhecidos. Deste modo, assegura-se não apenas a correção matemática das rotinas implementadas, mas também a sua estabilidade perante futuras alterações ao código.
+Adota-se a notação $A_{st}$ para a armadura da face tracionada e $A_{sc}$ para a armadura da face comprimida nos estados aqui analisados. Nos exercícios dos livros, estas áreas surgem também como $A_s$ e $A'_s$. A distância $a'$ corresponde à posição da armadura superior medida a partir da face comprimida. As áreas teóricas requeridas são comparadas entre si; as áreas de conjuntos de varões adotados posteriormente não são tratadas como resultados equivalentes.
 
-Para complementar esta verificação automática, foram selecionados três casos de estudo representativos: um caso de dimensionamento à flexão simples de uma viga, um caso de dimensionamento de um pilar sujeito a flexão composta com verificação de esbelteza, e um caso de dimensionamento de uma sapata isolada sujeita a carga centrada. Estes três exemplos permitem cobrir diferentes mecanismos resistentes e diferentes tipos de verificação previstos no Eurocódigo 2.
-
-\subsection{Casos de Teste e Resultados}
-
-\subsubsection{Viga simplesmente armada - Dimensionamento}
- Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{260}{mm}$ e altura útil $d = \SI{440}{mm}$, sujeita a um momento fletor positivo de $M_{Ed} = \SI{185}{kNm}$, \cite{Mosley}.\\
-
-Pela equação (\ref{eq:resolventeAs}),
-\begin{equation}\label{eq:probl1_As}
- \begin{aligned}
-    &A_s = \frac{434783 \times 0.44 - \sqrt{(434783 \times 0.44)^2 - 2 \times 185 \times 434783 ^2  /(0.26\times 16667)}}{434783^2  /(0.26\times 16667)}\\
-    &= \SI{11.07}{cm^2}
-\end{aligned}
-\end{equation}
-
-Pela equação (\ref{eq:X}),
+Nas tabelas, a diferença corresponde a
 \begin{equation}
-    \frac{X}{d} = 1.235 \times \frac{0.001107}{0.26 \times 0.44} \times \frac{434783}{16667} = 0.312 < 0.45
+\Delta q=q_{\text{aplicação}}-q_{\text{referência}},
+\qquad
+\delta_q=100\frac{q_{\text{aplicação}}-q_{\text{referência}}}{|q_{\text{referência}}|}.
+\label{eq:cap6_diferenca}
 \end{equation}
-satisfazendo assim a inequação (\ref{eq:ductilidade}).
-
-\subsubsection{Viga simplesmente armada - Momento resistente}
-Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{300}{mm}$ e altura útil $d = \SI{520}{mm}$, com uma área de aço positiva de $A_s = \SI{14.7}{cm^2}$,  \cite{Mosley}.\\
-
-Pela equação (\ref{eq:momenResit2As}),
-\begin{equation}\label{eq:probl1_As}
- \begin{aligned}
-    &M_{Rd} = 434783 \times 0.00147 \times 0.52 - \frac{1}{2} \times \frac{0.00147^2 \times 434783^2}{0.3 \times 16667}\\
-    &= \SI{291.5}{kNm}
-\end{aligned}
-\end{equation}
-Pela equação (\ref{eq:XR}),
-\begin{equation}
-    \frac{X}{d} = \frac{1}{0.8} \times \frac{0.00147}{0.3 \times 0.52} \times  \frac{434783}{16667}= 0.307 < 0.45
-\end{equation}
-satisfazendo assim a inequação (\ref{eq:ductilidade}).
-
-\subsubsection{Viga duplamente armada - Dimensionamento}
-Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{260}{mm}$, altura útil $d = \SI{440}{mm}$ e $a = \SI{50}{mm}$, sujeita a um momento fletor positivo de $M_{Ed} = \SI{285}{kNm}$,  \cite{Mosley}.\\
-
-Determinando o valor de $M_{lim}$ da equação (\ref{eq:MLimite}) vem,
-\begin{equation}
-    M_{lim} = 0.2952 \times 16667 \times 0.26 \times 0.44^2 = \SI{247.7}{kNm} < M_{Ed}
-\end{equation}
-pelo que a secção requer armadura de compressão. Pelas equações (\ref{eq:AsNegativoAreasAsc}) e (\ref{eq:AsNegativoAreasAst}), com 
-\begin{equation}
-    z_{lim} = 0.82 \times 0.44 = \SI{0.361}{m}
-\end{equation}
-vem,
-\begin{equation}
-    A_{sc} = \frac{285 - 247.7}{(0.44-0.05) \times 434783} = \SI{2.2}{cm^2}
-\end{equation}
-e
-\begin{equation}
-    A_{st} = \frac{M_{lim}}{z_{lim} \times 434783} + 0.00022 = \SI{18}{cm^2}
-\end{equation}
-\subsubsection{Viga duplamente armada - Momento resistente}
-Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de largura $b = \SI{280}{mm}$ e altura útil $d = \SI{510}{mm}$ e $a = \SI{50}{mm}$ com uma área de aço positiva de $A_{st} = \SI{24.1}{cm^2}$ e negativa de $A_{sc} = \SI{6.28}{cm^2}$,  \cite{Mosley}..\\
-
-Pelas inequações (\ref{eq:AsInfLimiteCedencia}) e (\ref{eq:AsSupLimiteCedencia}) verificam-se os limites de cedência,
-\begin{equation}
-    \frac{X}{d} = \frac{0.208}{0.51} = 0.408 < 0.668
-\end{equation}
-e
-\begin{equation}
-    \frac{a}{X} = \frac{0.05}{0.208} = 0.240 < 0.503
-\end{equation}
-com
-\begin{equation}
-    X = (0.00241 - 0.000628) \times \frac{1}{0.8 \times 0.28} \times \frac{434783}{16667} = \SI{0.208}{m}
-\end{equation}
-Como os limites são satisfeitos, quer dizer que ambas as armaduras apresentam uma extensão superior à tensão de cedência. Assim, da segunda equação (\ref{eq:AsNegativoSistema}) vem
-\begin{equation}
-    \begin{aligned}
-         &M_{Ed} = 434783 \times (0.00241\times(0.51-0.208) + 0.000628\times(0.208-0.05)) + \\ 
-    &+ 16667\times0.8\times 0.208\times 0.28 \times (0.6 \times 0.208)= \\
-    & = \SI{456.4}{kNm}
-    \end{aligned}
-\end{equation}
-\subsubsection{Pilar - Dimensionamento}
-Considerar uma secção transversal, em betão armado, da classe de betão C25/30 e de aço A500, de altura $h = \SI{400}{mm}$, de largura $b = \SI{300}{mm}$ e alturas úteis $d = \SI{340}{mm}$ e $a = \SI{80}{mm}$, sujeita a um momento fletor de $M_{Ed} = \SI{230}{kNm}$ e um esforço axial de compressão de $N_{Ed} = \SI{1100}{kN}$,  \cite{Mosley}. Determinar as áreas de aço inferior e superior da secção do pilar.\\
-
-Seguindo o método indicado na subsecção \ref{sec:MN}:
-\begin{enumerate}
-  \item Determina-se a excentricidade do sistema de forças equivalente\\
-  \begin{equation}
-      e = \frac{1100}{230} = \SI{209}{mm}
-  \end{equation}
-  \item Prescrevem-se valores para $X$ de \SI{110}{} a \SI{300}{mm} de \SI{10}{} em \SI{10}{mm}
-  \item Determinam-se os valores das extensões em ambas as armaduras. Exemplificando para a iteração de $X = \SI{190}{mm}$ \\
-  \begin{equation}
-       \begin{aligned}
-            &\varepsilon_{sc} = 0.0035 \left(1 - \frac{0.08}{0.19}\right) = 0.00203 < 0.00217\\
-            &\varepsilon_{st} = 0.0035 \left(\frac{0.34}{0.19}-1\right) = 0.00276 > 0.00217
-        \end{aligned}
-  \end{equation}
-  \item Determinam-se os valores das tensões $\sigma_{sc}$ e $\sigma_{st}$. Exemplificando para a mesma iteração
-  \begin{equation}
-       \begin{aligned}
-            &\sigma_{sc} = 200000 \times 0.00203 = \SI{405.3}{MPa}\\
-            &\sigma_{st} = \SI{434.8}{MPa}
-        \end{aligned}
-  \end{equation}
-  \item Corrige-se o valor de $\sigma_{sc}$ para ter em conta a área de betão no lugar das armaduras
-  \begin{equation}
-      \sigma_{sc} = 405.3 - 16.7 = \SI{388.6}{MPa}
-  \end{equation}
-  \item Determina-se a área de aço da armadura superior. Para a iteração em análise\\
-  \begin{equation}
-    \begin{aligned}
-      &A_{sc} = \frac{1100 (0.209 + 0.34 - 0.4/2) - 16666.7 \cdot 0.3 \cdot 0.8 \cdot 0.19 (0.34-0.4\cdot0.19)}{388596.5 \cdot(0.34-0.08)} \\
-      &= \SI{18.1}{cm^2}
-    \end{aligned}
-  \end{equation}
-  \item Determina-se a área de aço da armadura inferior. Para a mesma iteração
-  \begin{equation}
-    \begin{aligned}
-      &A_{st} = \frac{16666.7 \cdot 0.3 \cdot 0.8 \cdot 0.19 + 388596.5 \cdot 0.00181 - 1100}{434782.6}\\
-      &=\SI{8.4}{cm^2}
-    \end{aligned}
-  \end{equation}
-  \item Determinar a soma das áreas 
-  \begin{equation}
-      A_{s,Total} = 18.1 + 8.4 = \SI{26.5}{cm^2}
-  \end{equation}
-\end{enumerate}
-Repetindo o método, passos 2 a 8, para o intervalo de valores de $X$ indicado anteriormente obtem-se um valor ótimo de $A_{s} = \SI{24.6}{cm^2}$ para $X = \SI{210}{mm}$. As restantes iterações apresentam-se na figura \ref{fig:AsTotal_M-N}. 
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[scale=0.8, angle=0]{Figuras/AsTotal_M-N.png}
-    \caption{Soluções do método para o cálculo de áreas de aço $A_{s,Total}$ em função da profundidade do eixo neutro $X$ }
-    \label{fig:AsTotal_M-N}
-\end{figure}
-
-
-\subsubsection{Validação da viga}
-
-A validação do módulo de vigas foi realizada com base num caso de flexão simples em secção retangular, comparando a solução produzida pela aplicação com a resolução de referência apresentada por Goodchild et al. \cite{Goodchild} e com o relatório interno da aplicação. O objetivo principal desta validação é confirmar a correção do cálculo da altura útil, do momento reduzido, da área de armadura necessária e da solução construtiva final adotada.
-
-\subsubsubsection{Enunciado do caso de validação}
-
-Considere-se a secção de apoio intermédio de uma viga contínua de betão armado, de secção retangular com largura \(b = 300\ \text{mm}\) e altura total \(h = 450\ \text{mm}\). O momento fletor de cálculo atuante é \(M_{Ed} = 193.8\ \text{kNm}\). Os materiais adotados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=35\ \text{mm}\). A Figura~\ref{fig:viga_validacao} apresenta a geometria simplificada da secção analisada.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.0]
-\draw[thick, fill=gray!15] (0,0) rectangle (3,4.5);
-\draw[<->] (0,-0.5) -- (3,-0.5) node[midway, below] {$300\ \text{mm}$};
-\draw[<->] (-0.5,0) -- (-0.5,4.5) node[midway, left] {$450\ \text{mm}$};
-\end{tikzpicture}
-\caption{Secção transversal da viga considerada na validação.}
-\label{fig:viga_validacao}
-\end{figure}
-
-\subsubsubsection{Resolução}
-
-Segundo o Exemplo 4.1 de Goodchild et al.~\cite{Goodchild}, o procedimento manual recorre inicialmente a simplificações para avaliar as dimensões exigidas:
-
-Altura útil é inicialmente estimada admitindo estribos de \(10\ \text{mm}\) e armadura longitudinal de \(25\ \text{mm}\), obtendo-se:
-\begin{equation}
-d = 450 - 35 - 10 - \frac{25}{2} = 392\ \text{mm}
-\end{equation}
-
-O coeficiente reduzido de momento resulta:
-\begin{equation}
-K = \frac{M_{Ed}}{b d^2 f_{ck}}
-= \frac{193.8 \times 10^6}{300 \times 392^2 \times 30}
-= 0.142
-\end{equation}
-
-Como o valor calculado se mantém dentro do domínio de flexão simples, a secção pode ser tratada sem necessidade de armadura de compressão. Admitindo um braço interno aproximado \(z \approx 0.864d\), obtém-se:
-\begin{equation}
-z \approx 0.864 \times 392 = 338\ \text{mm}
-\end{equation}
-
-A área de armadura necessária é:
-\begin{equation}
-A_{s,req} =
-\frac{M_{Ed}}{f_{yd} z}
-=
-\frac{193.8 \times 10^6}{(500/1.15)\times 338}
-= 1319\ \text{mm}^2
-= 13.19\ \text{cm}^2
-\end{equation}
-
-Garantindo a verificação das disposições mínimas do Eurocódigo, resulta:
-\begin{equation}
-    A_{s,min} = \max\left[ 0{,}26 \left( \frac{f_{ctm}}{f_{yk}} \right) b_t \cdot d;\, 0{,}0013 \cdot b_t \cdot d \right] = 177\ \text{mm}^2 = 1{,}77\ \text{cm}^2
-\end{equation}
-
-A solução adotada na referência é \(3\phi25\), correspondente a \(14.73\ \text{cm}^2\), valor superior ao requerido.
-
-\subsubsubsection{Resolução pela aplicação}
-
-Na aplicação, o cálculo é realizado de forma iterativa. Numa primeira iteração, assume-se \(\phi_{est}=8\ \text{mm}\) para os estribos e \(\phi_{long}=16\ \text{mm}\), resultando:
-\begin{equation}
-d_1 = 450 - 35 - 8 - \frac{16}{2} = 399.0\ \text{mm}
-\end{equation}
-
-Com este valor, o memento reduzido inicial é:
-\begin{equation}
-\mu_1 =
-\frac{193800}{0.3 \times 0.399^2 \times 20\times 10^6}
-= 0.203
-\end{equation}
-
-Como a solução de varão único apontada na primeira aproximação difere do diâmetro inicialmente assumido, o algoritmo executa uma segunda iteração com \(\phi = 25\ \text{mm}\), recalculando a altura útil:
-\begin{equation}
-d_2 = 450 - 35 - 8 - \frac{25}{2} = 394.5\ \text{mm}
-\end{equation}
-
-O momento reduzido final passa a:
-\begin{equation}
-\mu_2 =
-\frac{193800}{0.3 \times 0.395^2 \times 20\times 10^6}
-= 0.208
-\end{equation}
-
-Com base neste valor, a aplicação determina:
-\begin{equation}
-\xi = \frac{1-\sqrt{1-2\mu}}{0.8} = 0.294
-\end{equation}
-\begin{equation}
-z = d(1-0.5\times 0.8 \times 0.294) = 0.348\ \text{m}
-\end{equation}
-\begin{equation}
-A_{s,req} =
-\frac{193800}{0.348 \times 434.78\times 10^6}
-= 12.80\ \text{cm}^2
-\end{equation}
-
-A solução final mais económica encontrada pelo algoritmo é:
-\begin{equation}
-2\phi10 + 4\phi20
-\end{equation}
-com área total:
-\begin{equation}
-A_{s,prov} = 14.14\ \text{cm}^2
-\end{equation}
-
-A armadura mínima calculada pela aplicação é \(1.78\ \text{cm}^2\), pelo que a solução adotada satisfaz confortavelmente a exigência regulamentar. Além disso, a aplicação acrescenta uma armadura superior construtiva \(2\phi10\), destinada ao apoio e amarração dos estribos, sem participação no momento resistente principal.
+As diferenças são calculadas com os números apresentados nas tabelas, geralmente arredondados a duas casas decimais. Não se atribui, por isso, uma precisão superior à dos documentos de referência. Quando a referência é nula, indica-se apenas a diferença absoluta. O sinal negativo significa que o valor da aplicação é inferior ao valor comparado; não constitui, por si só, um critério de aceitação.
 
 \begin{table}[H]
-\centering
-\caption{Comparação entre a referência e a aplicação para a viga.}
-\label{tab:comp_viga}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Parâmetro} & \textbf{Goodchild et al.} & \textbf{Aplicação} \\
-\midrule
-Secção [mm] & \(300 \times 450\) & \(300 \times 450\) \\
-\(M_{Ed}\) [kNm] & 193.8 & 193.8 \\
-Altura útil \(d\) [mm] & 392 & 394.5 \\
-Momento reduzido & 0.142 & 0.208 \\
-\(A_{s,req}\) [cm\(^2\)] & 13.19 & 12.80 \\
-Armadura adotada & \(3\phi25\) & \(2\phi10 + 4\phi20\) \\
-\(A_{s,prov}\) [cm\(^2\)] & 14.73 & 14.14 \\
-\bottomrule
+\centering\small
+\caption{Correspondência entre os casos de teste e os documentos de origem.}
+\label{tab:cap6_fontes}
+\begin{tabular}{|@{}p{1.1cm}|p{3.7cm}|p{6.2cm}|p{2.0cm}@{}|}
+\hline
+Caso & Operação & Exercício de referência & Relatório\\
+\hline
+CT01 & Secções simplesmente armadas em flexão simples & Barros e Figueiras, ex. 1, p. 23 & Registo 273\\\hline
+CT02 & Secções simplesmente armadas em flexão simples & Mosley et al., ex. 4.1, pp. 70--71 & Registo 276\\\hline
+CT03 & Secções duplamente armadas em flexão simples & Barros e Figueiras, ex. 2, pp. 24--25 & Registo 275\\\hline
+CT04 & Secções duplamente armadas em flexão simples & Mosley et al., ex. 4.3, p. 76 & Registo 277\\\hline
+CT05 & Momento resistente, secção simplesmente armada  & Verificação complementar do ex. 1 & Registo 283\\\hline
+CT06 & Momento resistente, secção duplamente armada & Verificação complementar do ex. 2 & Registo 284\\\hline
+CT07 & Momento resistente, secção duplamente armada & Mosley et al., ex. 4.4, pp. 76--77 & Registo 281\\\hline
+CT08 & Flexão composta com compressão & Mosley et al., ex. 9.3, pp. 275--277 & Registo 278\\\hline
+CT09 & Flexão composta com compressão & Barros e Figueiras, ex. 3, pp. 25--28 & Registo 282\\
+\hline
 \end{tabular}
 \end{table}
 
-\subsubsubsection{Comparação dos resultados}
-Os resultados revelam uma concordância muito satisfatória entre ambas as abordagens. A diferença principal resulta do facto de a aplicação recalcular explicitamente a altura útil e o braço mecânico com base na solução efetivamente adotada, enquanto a resolução de referência usa simplificações de pré-dimensionamento mais diretas.
-Ainda assim, a área de armadura final obtida pela aplicação mantém-se muito próxima da referência e confirma a consistência do algoritmo implementado.
+Os relatórios apresentados na tabela foram gerados pela M.J. Structural Tools v1.2 e constituem a base da comparação com os exercícios bibliográficos. No CT06, a resolução publicada indica $A_{st}=44,50\,\mathrm{cm^2}$, enquanto o relatório da aplicação (registo 284) utiliza $44,60\,\mathrm{cm^2}$. Esta diferença é identificada na comparação. A igualdade $M_{Ed}=M_{Rd}$ indicada no enunciado do exercício 2 corresponde à condição de dimensionamento e não a um recálculo autónomo da resistência para as áreas de armadura arredondadas.
 
-\subsubsection{Validação do pilar}
+A identificação das revisões do código e os testes automatizados de regressão respondem a objetivos diferentes da comparação bibliográfica apresentada neste capítulo.
 
-A validação do módulo de pilares foi realizada com base no Exemplo 5.1 de Goodchild et al. \cite{Goodchild}, correspondente a um pilar de bordo sujeito a esforço axial elevado e momentos de extremidade opostos. Este caso é particularmente relevante porque permite testar a verificação de esbelteza, a consideração dos efeitos de segunda ordem e o dimensionamento da armadura longitudinal em flexão composta reta.
+\subsection{Dimensionamento de secções simplesmente armadas em flexão simples}
 
-\subsubsubsection{Enunciado do caso de validação}
+\subsubsection{CT01: exercício 1 de Barros e Figueiras}
+\label{sec:ct01}
 
-Considere-se um pilar com secção quadrada \(300 \times 300\ \text{mm}\), comprimento real \(l = 3.75\ \text{m}\), ligação encastrada no topo e articulada na base. O esforço axial de cálculo é \(N_{Ed}=1620\ \text{kN}\) e o momento fletor de primeira ordem considerado na aplicação é \(M_{0Ed}=51.4\ \text{kNm}\). Os materiais adotados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=25\ \text{mm}\). A Figura~\ref{fig:pilar_validacao} representa o esquema simplificado do elemento.
+\paragraph{Enunciado, dados e método.}
+Determina-se a armadura de uma secção retangular com $b=25\,\mathrm{cm}$, $h=50\,\mathrm{cm}$ e $d=45\,\mathrm{cm}$, sujeita a $M_{Ed}=250\,\mathrm{kN\,m}$. O exercício utiliza betão C30 e aço S500, com $f_{cd}=20\,\mathrm{MPa}$ e $f_{yd}\simeq435\,\mathrm{MPa}$. Na aplicação selecionam-se C30/37, A500 e $\alpha_{cc}=1,00$. O livro resolve o problema por coeficientes tabelados; a aplicação utiliza o equilíbrio da secção e verifica o ramo de dimensionamento aplicável. O enunciado e a resolução encontram-se reproduzidos no \hyperref[an:barros1]{Anexo A}.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth, scale=1.0]
-\draw[thick] (0,0) rectangle (1.5,6);
-\draw[thick] (-0.5,6) -- (2.0,6);
-\draw[thick] (0.75,0) circle (0.12);
-\draw[->, ultra thick] (0.75,7.2) -- (0.75,6.2);
-\draw[->, thick] (1.4, 6.5) arc (0:180:0.65);
-\node at (2.6, 7.0) {$M_{0Ed} = 51.4\ \text{kNm}$};
-\draw[<->] (-1.5,0) -- (-1.5,6) node[midway, left] {$3.75\ \text{m}$};
-\node at (0.75,7.5) {$N_{Ed} = 1620\ \text{kN}$};
-\node at (3.4,5.2) {Topo: encastrado};
-\node at (3.2,0.4) {Base: articulada};
-\node at (0.75,-0.5) {$300\ \text{mm}$};
-\end{tikzpicture}
-\caption{Esquema do pilar considerado na validação.}
-\label{fig:pilar_validacao}
+\input{figuras_tikz/CT01_Enunciado}
+\caption{CT01: secção e dados do enunciado. Adaptado de Barros e Figueiras, exercício 1, figura 4. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct01_enunciado}
 \end{figure}
 
-\subsubsubsection{Resolução}
+\paragraph{Síntese da resolução do livro.}
+O momento reduzido é
+\[
+\mu=\frac{M_{Ed}}{bd^2f_{cd}}
+=\frac{250}{0,25\times0,45^2\times20000}=0,247.
+\]
+A consulta da tabela fornece $\alpha=0,359$ e $\omega=0,290$. A área de armadura resulta de
+\[
+A_s=\omega bd\frac{f_{cd}}{f_{yd}}
+=0,290\times0,25\times0,45\times\frac{20000}{435000}
+=0,00150\,\mathrm{m^2}=15,00\,\mathrm{cm^2}.
+\]
 
-No exemplo de referência, o fator de comprimento eficaz é \(\beta = 0.85\), pelo que:
-\begin{equation}
-l_0 = \beta \cdot l = 0.85 \times 3750 = 3187.5\ \text{mm}
-\end{equation}
+\paragraph{Resolução pela aplicação.}
+Com $f_{yd}=500/1,15=434,7826\,\mathrm{MPa}$, o serviço resolve o equilíbrio do bloco retangular equivalente:
+\[
+A_{st}f_{yd}=0,8bxf_{cd},\qquad
+M_{Ed}=A_{st}f_{yd}(d-0,4x).
+\]
+Obtém-se $A_{st}=14,93\,\mathrm{cm^2}$, $x=16,23\,\mathrm{cm}$ e $x/d=0,3607$. Como $M_{Ed}<M_{\mathrm{lim}}=298,89\,\mathrm{kN\,m}$ e o estado calculado satisfaz o limite $x/d\leq0,45$ adotado pelo programa, não é necessária armadura resistente de compressão. O relatório do registo 273, no \hyperref[ap:ct01]{Apêndice A.1}, contém os dados introduzidos e a memória de cálculo.
 
-O raio de giração para a secção quadrada é:
-\begin{equation}
-i = \frac{h}{\sqrt{12}} = \frac{300}{\sqrt{12}} = 86.6\ \text{mm}
-\end{equation}
+\begin{table}[H]\centering
+\caption{CT01: comparação das áreas requeridas.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\midrule
+$A_{st}$ ($\mathrm{cm^2}$) & 15,00 & 14,93 & $-0,07$ & $-0,47$\\
+$A_{sc}$ ($\mathrm{cm^2}$) & 0,00 & 0,00 & 0,00 & n.a.\\
+\bottomrule\end{tabular}\end{table}
 
-A esbelteza resulta:
-\begin{equation}
-\lambda = \frac{l_0}{i} = \frac{3187.5}{86.6} = 36.8
-\end{equation}
+\paragraph{Conclusão do caso.}
+A aplicação reproduz a solução de armadura simples, com uma diferença de $0,07\,\mathrm{cm^2}$ na área tracionada. O livro utiliza coeficientes tabelados e resistências arredondadas, enquanto o programa conserva a precisão interna do seu modelo. A proximidade dos valores sustenta a coerência deste caso; não permite atribuir toda a diferença a uma única operação de arredondamento.
 
-Segundo a formulação adotada por Goodchild et al., com \(A=0.7\), \(B=1.1\), \(C=2.7\) e \(n=1.06\), a esbelteza limite é:
-\begin{equation}
-\lambda_{lim}= \frac{20 \cdot A \cdot B \cdot C}{\sqrt{n}} = \frac{20 \cdot 0.7 \cdot 1.1 \cdot 2.7}{\sqrt{1.06}} = 40.4
-\end{equation}
+\subsubsection{CT02: exemplo 4.1 de Mosley, Bungey e Hulse}
+\label{sec:ct02}
 
-Como \(\lambda < \lambda_{lim}\), o pilar é classificado como não esbelto na referência, pelo que não são considerados efeitos adicionais de segunda ordem. O momento de dimensionamento permanece \(M_{Ed} = 51.4\ \text{kNm}\) e a armadura longitudinal adotada na referência é \(4H25\), correspondente a \(A_{s} = 1964\ \text{mm}^2 = 19.64\ \text{cm}^2\).
+\paragraph{Enunciado, dados e método.}
+O exemplo considera $b=260\,\mathrm{mm}$, $d=440\,\mathrm{mm}$, $f_{ck}=25\,\mathrm{MPa}$, $f_{yk}=500\,\mathrm{MPa}$ e $M_{Ed}=185\,\mathrm{kN\,m}$. Na aplicação introduzem-se $b=26\,\mathrm{cm}$ e $d=44\,\mathrm{cm}$, com $\alpha_{cc}=0,85$. O relatório utiliza ainda $h=50\,\mathrm{cm}$, valor complementar para preencher o formulário que não deve ser atribuído ao enunciado. A altura útil é a grandeza geométrica utilizada no equilíbrio resistente deste caso. O \hyperref[an:mosley41]{Anexo B} reproduz o enunciado e a resolução.
 
-\subsubsubsection{Resolução pela aplicação}
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT02_Enunciado}
+\caption{CT02: secção e dados do enunciado. Adaptado de Mosley et al., exemplo 4.1, figura 4.6. $h^{\ast}$ é a altura complementar usada no formulário; não é uma cota do enunciado original. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct02_enunciado}
+\end{figure}
 
-Na aplicação, o fator de comprimento eficaz é igualmente \(\beta=0.85\), pelo que:
-\begin{equation}
-l_0 = 0.85 \times 3.75 = 3.188\ \text{m}
-\end{equation}
+\paragraph{Síntese da resolução do livro.}
+O coeficiente do livro é normalizado por $f_{ck}$:
+\[
+K=\frac{185\times10^6}{260\times440^2\times25}=0,147<0,167.
+\]
+O braço interno e a armadura são determinados por
+\[
+z=d\left[0,5+\sqrt{0,25-\frac{K}{1,134}}\right]
+\simeq373\,\mathrm{mm},
+\]
+\[
+A_s=\frac{M_{Ed}}{0,87f_{yk}z}
+=\frac{185\times10^6}{0,87\times500\times373}
+\simeq1140\,\mathrm{mm^2}=11,40\,\mathrm{cm^2}.
+\]
 
-As resistências de cálculo são:
-\begin{equation}
-f_{cd} = \frac{30}{1.5} = 20.00\ \text{MPa}
-\end{equation}
-\begin{equation}
-f_{yd} = \frac{500}{1.15} = 434.78\ \text{MPa}
-\end{equation}
+\paragraph{Resolução pela aplicação.}
+O programa utiliza $f_{cd}=0,85\times25/1,5=14,1667\,\mathrm{MPa}$ e $f_{yd}=434,7826\,\mathrm{MPa}$. O equilíbrio conduz a $A_{st}=11,42\,\mathrm{cm^2}$ e $x=16,85\,\mathrm{cm}$, sem armadura resistente superior. O momento limite é $210,51\,\mathrm{kN\,m}$, superior ao momento solicitado. O coeficiente $\mu=0,2594$ apresentado pela aplicação usa $f_{cd}$ no denominador, pelo que não deve ser comparado diretamente com $K=0,147$. O relatório do registo 276 encontra-se no \hyperref[ap:ct02]{Apêndice A.2}.
 
-O valor de esbelteza é:
-\begin{equation}
-\lambda = \frac{3188}{86.6} = 36.81
-\end{equation}
+\begin{table}[H]\centering
+\caption{CT02: comparação das áreas requeridas.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\midrule
+$A_{st}$ ($\mathrm{cm^2}$) & 11,40 & 11,42 & 0,02 & 0,18\\
+$A_{sc}$ ($\mathrm{cm^2}$) & 0,00 & 0,00 & 0,00 & n.a.\\
+\bottomrule\end{tabular}\end{table}
 
-A aplicação usa:
-\begin{equation}
-n = \frac{N_{Ed}}{A_c f_{cd}} = 0.900
-\end{equation}
-\begin{equation}
-A = 1.0,\quad B = 1.1,\quad C = 0.7
-\end{equation}
+\paragraph{Conclusão do caso.}
+O ramo de cálculo e a área requerida concordam à escala dos valores publicados. A diferença de $0,02\,\mathrm{cm^2}$ é compatível com a utilização, no livro, de $0,87f_{yk}$ e de um braço interno arredondado, em vez dos valores internos usados no programa. O caso confirma também a necessidade de converter as unidades antes de comparar os resultados.
 
-Logo:
-\begin{equation}
-\lambda_{lim} = \frac{20 \cdot A \cdot B \cdot C}{\sqrt{n}} = 16.23
-\end{equation}
+\subsection{Dimensionamento de secções duplamente armadas em flexão simples}
 
-Como \(\lambda = 36.81 > 16.23\), a aplicação classifica o elemento como esbelto e ativa o cálculo de segunda ordem pelo método da curvatura nominal.
+\subsubsection{CT03: exercício 2 de Barros e Figueiras}
+\label{sec:ct03}
 
-A curvatura inicial é:
-\begin{equation}
-\frac{1}{r_0} = \frac{\varepsilon_{yd}}{0.45d} = 0.00001865\ \text{mm}^{-1}
-\end{equation}
+\paragraph{Enunciado, dados e método.}
+Considera-se uma viga com $b=30\,\mathrm{cm}$, $h=60\,\mathrm{cm}$, $d=53\,\mathrm{cm}$ e $a'=7\,\mathrm{cm}$, sujeita a $M_{Ed}=800\,\mathrm{kN\,m}$. Os materiais são C30 e S500, com $\alpha_{cc}=1,00$ na aplicação. O exercício, reproduzido no \hyperref[an:barros2]{Anexo C}, compara distribuições de armadura com razões $A'_s/A_s$ predefinidas. A aplicação fixa a linha neutra limite do seu procedimento de dimensionamento. Esta diferença condiciona a leitura dos resultados.
 
-Com \(\omega \approx 0.090\), \(K_r=0.275\), \(\beta=0.255\) e \(K_\phi=1.000\), resulta:
-\begin{equation}
-\frac{1}{r} = 0.275 \times 1.000 \times 0.00001865 = 0.00000514\ \text{mm}^{-1}
-\end{equation}
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT03_Enunciado}
+\caption{CT03: secção e dados do enunciado. Adaptado de Barros e Figueiras, exercício 2, figura 5. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct03_enunciado}
+\end{figure}
 
-A excentricidade de segunda ordem é:
-\begin{equation}
-e_2 = \frac{1}{r}\frac{l_0^2}{10} = 5.2\ \text{mm}
-\end{equation}
+\paragraph{Síntese da resolução do livro.}
+Calcula-se
+\[
+\mu=\frac{800}{0,30\times0,53^2\times20000}=0,475.
+\]
+Para $A'_s/A_s=0,2$, a tabela fornece $\omega=0,609$ e $\alpha=x/d=0,602$. Assim,
+\[
+A_s=0,609\times30\times53\times\frac{20}{435}
+\simeq44,5\,\mathrm{cm^2},\qquad A'_s=0,2A_s=8,9\,\mathrm{cm^2},
+\]
+\[
+x=0,602\times53\simeq31,9\,\mathrm{cm}.
+\]
+O livro compara esta opção com $A'_s/A_s=0,3$. A primeira exige menos armadura total entre as alternativas consideradas; a segunda reduz a profundidade da linha neutra. Para a opção escolhida, as extensões indicadas, cerca de $2,32$ e $2,74$ por mil, permitem considerar ambas as armaduras em cedência.
 
-O momento adicional é:
-\begin{equation}
-M_2 = N_{Ed}\times e_2 = 1620 \times 0.0052 = 8.45\ \text{kNm}
-\end{equation}
+\paragraph{Resolução pela aplicação.}
+O momento solicitado excede o limite de armadura simples. O serviço adota $x=0,45d=23,85\,\mathrm{cm}$ e $z=d-0,4x=43,46\,\mathrm{cm}$. Usando dimensões em metros e tensões em $\mathrm{kN/m^2}$,
+\[
+M_{\mathrm{lim}}=0,8\times0,30\times0,2385\times20000\times0,4346
+=497,53\,\mathrm{kN\,m}.
+\]
+Como a armadura comprimida atinge a cedência, as áreas são
+\[
+A_{sc}=\frac{800-497,53008}{434782,6087(0,53-0,07)}
+\times10^4=15,12\,\mathrm{cm^2},
+\]
+\[
+A_{st}=\frac{0,8\times0,30\times0,2385\times20000}{434782,6087}
+\times10^4+A_{sc}=41,45\,\mathrm{cm^2}.
+\]
+O relatório do registo 275, no \hyperref[ap:ct03]{Apêndice A.3}, regista estes resultados. A soma das áreas é calculada antes do arredondamento, justificando $56,58\,\mathrm{cm^2}$, embora a soma dos valores individuais impressos seja $56,57\,\mathrm{cm^2}$.
 
-Assim, o momento total de dimensionamento torna-se:
-\begin{equation}
-M_{Ed,total} = 51.40 + 8.45 = 59.85\ \text{kNm}
-\end{equation}
+\begin{table}[H]\centering
+\caption{CT03: resultados obtidos com critérios de distribuição diferentes.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\midrule
+$A_{st}$ ($\mathrm{cm^2}$) & 44,50 & 41,45 & $-3,05$ & $-6,85$\\
+$A_{sc}$ ($\mathrm{cm^2}$) & 8,90 & 15,12 & 6,22 & 69,89\\
+$A_{st}+A_{sc}$ ($\mathrm{cm^2}$) & 53,40 & 56,58 & 3,18 & 5,96\\
+$x$ (cm) & 31,90 & 23,85 & $-8,05$ & $-25,24$\\
+\bottomrule\end{tabular}\end{table}
 
-Quanto à armadura, a aplicação calcula:
-\begin{equation}
-A_{s,min} = \max\left(0.10\frac{N_{Ed}}{f_{yd}},\ 0.002A_c\right)=3.73\ \text{cm}^2
-\end{equation}
-\begin{equation}
-A_{s,req} = 7.75\ \text{cm}^2
-\end{equation}
-\begin{equation}
-A_{s,max}=36.00\ \text{cm}^2
-\end{equation}
+\paragraph{Conclusão do caso.}
+A aplicação exige mais armadura total e uma parcela comprimida maior, porque limita $x/d$ a $0,45$. A solução selecionada no livro apresenta $x/d=0,602$. As diferenças não representam uma reprodução falhada da mesma solução: os critérios de distribuição são distintos. O caso verifica a aplicação do limite definido no programa e mostra por que motivo a igualdade das áreas não é um requisito adequado para esta comparação. A resistência da distribuição publicada no livro é analisada separadamente no CT06.
 
-A solução construtiva ótima é:
-\begin{equation}
-4\phi16
-\end{equation}
-com área fornecida:
-\begin{equation}
-A_{s,prov} = 8.04\ \text{cm}^2
-\end{equation}
+\subsubsection{CT04: exemplo 4.3 de Mosley, Bungey e Hulse}
+\label{sec:ct04}
+
+\paragraph{Enunciado, dados e método.}
+O exemplo utiliza $b=260\,\mathrm{mm}$, $d=440\,\mathrm{mm}$, $a'=50\,\mathrm{mm}$, $f_{ck}=25\,\mathrm{MPa}$, $f_{yk}=500\,\mathrm{MPa}$ e $M_{Ed}=285\,\mathrm{kN\,m}$. No relatório, $h=49\,\mathrm{cm}$ completa a geometria do formulário e permite obter $a'=h-d=5\,\mathrm{cm}$. O valor de $h$ foi definido na introdução dos dados na aplicação, uma vez que não é indicado no enunciado. Para o cálculo, considerou-se $\alpha_{cc}=0,85$. O exercício está reproduzido no \hyperref[an:mosley43]{Anexo D}.
+
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT04_Enunciado}
+\caption{CT04: secção e dados do enunciado. Adaptado de Mosley et al., exemplo 4.3, figura 4.10. $h^{\ast}$ é a altura complementar usada no formulário; não é uma cota do enunciado original. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct04_enunciado}
+\end{figure}
+
+\paragraph{Síntese da resolução do livro.}
+O coeficiente $K=0,226$ excede $K_{bal}=0,167$. Com $a'/d\simeq0,11<0,171$, o livro considera a armadura comprimida em cedência e calcula
+\[
+A'_s=\frac{(K-K_{bal})f_{ck}bd^2}{0,87f_{yk}(d-a')}
+=\frac{(0,226-0,167)25\times260\times440^2}
+{0,87\times500(440-50)}\simeq438\,\mathrm{mm^2}.
+\]
+Usando $z_{bal}=0,82d$, obtém
+\[
+A_s=\frac{K_{bal}f_{ck}bd^2}{0,87f_{yk}z_{bal}}+A'_s
+=1339+438=1777\,\mathrm{mm^2}.
+\]
+
+\paragraph{Resolução pela aplicação.}
+O serviço fixa $x=0,45\times44=19,80\,\mathrm{cm}$ e calcula $M_{\mathrm{lim}}=210,505152\,\mathrm{kN\,m}$. A parcela adicional é equilibrada por armadura dupla:
+\[
+A_{sc}=\frac{285-210,505152}{434782,6087(0,44-0,05)}
+\times10^4=4,39\,\mathrm{cm^2},
+\]
+\[
+A_{st}=\frac{0,8\times0,26\times0,198\times14166,6667}{434782,6087}
+\times10^4+A_{sc}=17,81\,\mathrm{cm^2}.
+\]
+A extensão da armadura superior é cerca de $2,62$ por mil, superior à extensão de cedência. O relatório do registo 277, no \hyperref[ap:ct04]{Apêndice A.4}, documenta o cálculo.
+
+\begin{table}[H]\centering
+\caption{CT04: comparação do dimensionamento com armadura dupla.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\midrule
+$A_{st}$ ($\mathrm{cm^2}$) & 17,77 & 17,81 & 0,04 & 0,23\\
+$A_{sc}$ ($\mathrm{cm^2}$) & 4,38 & 4,39 & 0,01 & 0,23\\
+$A_{st}+A_{sc}$ ($\mathrm{cm^2}$) & 22,15 & 22,21 & 0,06 & 0,27\\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Conclusão do caso.}
+Ao contrário do CT03, neste caso os procedimentos utilizam limites praticamente iguais, com diferenças inferiores a $0,3\%$ nas áreas de armadura comparadas. As pequenas diferenças devem-se aos arredondamentos dos coeficientes $K$ e $K_{bal}$ apresentados no livro e à utilização de $0,87$ em vez de $1/1,15$. Na aplicação, a área total é arredondada após a soma dos valores calculados, o que pode originar um resultado ligeiramente diferente da soma dos valores apresentados com duas casas decimais.
+
+\subsection{Momento resistente de secções em flexão simples}
+
+\subsubsection{CT05: verificação complementar do exercício 1}
+\label{sec:ct05}
+
+\paragraph{Enunciado, dados e método.}
+Mantém-se a geometria e os materiais do CT01 e fornece-se ao módulo resistente a área publicada no livro: $A_{st}=15,00\,\mathrm{cm^2}$ e $A_{sc}=0$. O enunciado do exercício 1 indica $M_{Ed}=M_{Rd}=250\,\mathrm{kN\cdot m}$ como condição de dimensionamento. No relatório CT05, o campo facultativo $M_{Ed}$ não foi preenchido, pelo que a comparação com o momento do enunciado é efetuada neste capítulo. O objetivo é verificar a resistência associada à armadura arredondada do exercício, não executar um novo dimensionamento. O exercício de referência está reproduzido no \hyperref[an:barros1]{Anexo A}.
+
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT05_Enunciado}
+\caption{CT05: secção e dados do enunciado. Adaptado de Barros e Figueiras, exercício 1, figura 4. Verificação complementar com as áreas publicadas no livro. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct05_enunciado}
+\end{figure}
+
+\paragraph{Resolução complementar a partir dos dados do livro.}
+O exercício 1 de Barros e Figueiras apresenta $M_{Ed}=M_{Rd}=250\,\mathrm{kN\cdot m}$ como condição de dimensionamento e fornece $A_s=15\,\mathrm{cm^2}$. Não apresenta, contudo, um recálculo independente de $M_{Rd}$ para esta área arredondada. Para completar o teste, calcula-se o equilíbrio com as mesmas resistências de cálculo da aplicação. Em unidades de mm e MPa,
+\[
+x=\frac{A_{st}f_{yd}}{0,8bf_{cd}}
+=\frac{1500\times434,7826}{0,8\times250\times20}
+=163,0435\,\mathrm{mm},
+\]
+\begin{align*}
+M_{Rd}&=A_{st}f_{yd}(d-0,4x)\\
+&=1500\times434,7826(450-0,4\times163,0435)\times10^{-6}\\
+&=250,9452\,\mathrm{kN\,m}.
+\end{align*}
+A extensão $\varepsilon_{st}=0,0035(450/x-1)=0,00616$ confirma a hipótese de cedência usada nesta resolução.
+
+\paragraph{Resolução pela aplicação.}
+O programa devolve $M_{Rd}=250,95\,\mathrm{kN\,m}$, $x=16,30\,\mathrm{cm}$ e $z=38,48\,\mathrm{cm}$. O quociente $x/d=0,3623$ satisfaz o limite informativo de ductilidade do módulo. A utilização resistente é $M_{Ed}/M_{Rd}=99,62\%$. O relatório do registo 283 está reproduzido no \hyperref[ap:ct05]{Apêndice A.5}. Embora $M_{Ed}=250\,\mathrm{kN\cdot m}$ conste do enunciado, esse valor não foi introduzido no campo facultativo do relatório CT05. A verificação $M_{Ed}\leq M_{Rd}$ apresentada neste capítulo constitui, por isso, uma comparação complementar.
+
+\begin{table}[H]\centering
+\caption{CT05: verificação da resistência da armadura publicada.}
+\begin{tabular}{|@{}p{5.2cm}|r|r|r@{}|}\hline
+Grandeza e referência & Referência & Aplicação & Diferença\\\hline
+$M_{Ed}$ do enunciado / $M_{Rd}$ calculado ($\mathrm{kN\cdot m}$) & 250,00 & 250,95 & 0,95\\\hline
+$M_{Rd}$, cálculo complementar ($\mathrm{kN\,m}$) & 250,95 & 250,95 & 0,00\\\hline
+$x$, cálculo complementar (cm) & 16,30 & 16,30 & 0,00\\
+\hline\end{tabular}\end{table}
+
+\paragraph{Conclusão do caso.}
+A armadura arredondada do livro resiste ao momento solicitado no modelo utilizado. A diferença de $0,95\,\mathrm{kN\,m}$, correspondente a $0,38\%$ do momento de referência, é uma margem resistente, não um erro face a um resultado de resistência publicado. A coincidência com o cálculo complementar verifica a implementação das equações deste estado, mas não constitui uma segunda fonte bibliográfica independente.
+
+\subsubsection{CT06: verificação complementar do exercício 2}
+\label{sec:ct06}
+
+\paragraph{Enunciado, dados e método.}
+O exercício 2 de Barros e Figueiras considera uma viga com $b=30\,\mathrm{cm}$, $h=60\,\mathrm{cm}$, $d=53\,\mathrm{cm}$ e $a'=7\,\mathrm{cm}$, para um momento de cálculo $M_{Ed}=800,00\,\mathrm{kN\,m}$. Nos dados do exercício encontra-se expressamente indicada a igualdade $M_{Ed}=M_{Rd}=800\,\mathrm{kN\cdot m}$, correspondente à condição de dimensionamento. A resolução publicada apresenta $A_{st}=44,50\,\mathrm{cm^2}$ e $A_{sc}=8,90\,\mathrm{cm^2}$. Na aplicação utilizam-se C30/37, A500 e $\alpha_{cc}=1,00$, introduzindo-se $A_{st}=44,60\,\mathrm{cm^2}$ e $A_{sc}=8,90\,\mathrm{cm^2}$, conforme o relatório 284. O enunciado e a resolução do livro encontram-se no \hyperref[an:barros2]{Anexo C}; o relatório da aplicação é reproduzido no \hyperref[ap:ct06]{Apêndice A.6}.
+
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT06_Enunciado}
+\caption{CT06: geometria da secção e armaduras indicadas na resolução de Barros e Figueiras, exercício 2, figura 5. A representação é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct06_enunciado}
+\end{figure}
+
+\paragraph{Resultados do livro e da aplicação.}
+O livro resolve um problema de dimensionamento para $M_{Ed}=800,00\,\mathrm{kN\,m}$ e apresenta uma profundidade do eixo neutro próxima de $31,90\,\mathrm{cm}$. A igualdade $M_{Ed}=M_{Rd}=800\,\mathrm{kN\cdot m}$ consta do enunciado como condição de dimensionamento, mas a resolução não apresenta um recálculo independente de $M_{Rd}$ para as áreas de armadura arredondadas. O módulo de momento resistente da aplicação, por sua vez, calcula a resistência das armaduras efetivamente introduzidas, obtendo $M_{Rd}=799,88\,\mathrm{kN\,m}$ e $x=32,34\,\mathrm{cm}$. O campo facultativo $M_{Ed}$ não foi preenchido nessa execução, embora o enunciado bibliográfico indique $M_{Ed}=800\,\mathrm{kN\cdot m}$.
 
 \begin{table}[H]
-\centering
-\caption{Comparação entre a referência e a aplicação para o pilar.}
-\label{tab:comp_pilar}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Parâmetro} & \textbf{Goodchild et al.} & \textbf{Aplicação} \\
-\midrule
-Secção [mm] & \(300 \times 300\) & \(300 \times 300\) \\
-\(M_{Ed}\) [kNm] & 51.4 & 51.4 \\
-\(V_{Ed}\) [kNm] & 1620 & 1620 \\
-Comprimento eficaz \(l_0\) [m] & 3.1875 & 3.19 \\
-Esbelteza \(\lambda\) & 36.8 & 36.81 \\
-Esbelteza limite \(\lambda_{lim}\) & 40.4 & 16.23 \\
-Classificação & Não esbelto & Esbelto \\
-Momento de cálculo [kNm] & 51.4 & 59.85 \\
-Armadura adotada & \(4H25\) & \(4\phi16\) \\
-Área de aço [cm\(^2\)] & 19.64 & 8.04 \\
-\bottomrule
+\centering\small
+\caption{CT06: valores publicados no exercício e resultados do relatório 284 da aplicação.}
+\label{tab:ct06_resultados}
+\begin{tabular}{|@{}p{4.5cm}|p{5.9cm}|p{2.9cm}@{}|}\hline
+Grandeza & Livro & Aplicação \\\hline
+$A_{st}$ ($\mathrm{cm^2}$) & 44,50 & 44,60\\\hline
+$A_{sc}$ ($\mathrm{cm^2}$) & 8,90 & 8,90\\\hline
+$x$ ($\mathrm{cm}$) & $\simeq31,90$ & 32,34\\\hline
+$M_{Ed}$ ($\mathrm{kN\,m}$) & 800,00 & não introduzido\\\hline
+$M_{Rd}$ ($\mathrm{kN\,m}$) & não determinado para as armaduras arredondadas\textsuperscript{1} & 799,88\\
+\hline
 \end{tabular}
 \end{table}
+\noindent\textsuperscript{1} O enunciado do exercício 2 indica $M_{Ed}=M_{Rd}=800\,\mathrm{kN\cdot m}$ como condição de dimensionamento. Esta igualdade não constitui um recálculo independente do momento resistente para as áreas de armadura arredondadas apresentadas na resolução.
 
-\subsubsubsection{Comparação dos resultados}
-As diferenças observadas decorrem essencialmente dos parâmetros normativos adotados. Enquanto a referência segue o enquadramento do Anexo Nacional britânico, com \(\alpha_{cc}=0.85\) e um valor elevado de \(C\) para dupla curvatura, a aplicação usa diretamente os valores base do EC2, com \(\alpha_{cc}=1.0\) e \(C=0.7\), conduzindo a uma verificação mais conservadora da esbelteza. Ainda assim, o comportamento global do algoritmo é coerente, e o caso comprova que a aplicação trata corretamente a transição entre pilares não esbeltos e pilares esbeltos, bem como o cálculo dos efeitos de segunda ordem.
+\paragraph{Conclusão do caso.}
+Como as áreas tracionadas não são idênticas, os valores do livro e do relatório não correspondem à mesma configuração de armadura. O momento resistente calculado pela aplicação fica $0,12\,\mathrm{kN\,m}$ abaixo dos $800,00\,\mathrm{kN\,m}$ solicitantes do exercício. Embora $M_{Ed}=800,00\,\mathrm{kN\cdot m}$ conste do enunciado, esse valor não foi introduzido no campo facultativo do relatório CT06. A comparação efetuada neste capítulo mostra que, para as armaduras introduzidas, $M_{Rd}=799,88\,\mathrm{kN\cdot m}<M_{Ed}=800,00\,\mathrm{kN\cdot m}$, não se verificando a condição resistente. O relatório indica ainda $x/d\simeq0,61>0,45$, pelo que a condição informativa de ductilidade adotada no módulo também não está satisfeita. A proximidade dos momentos não deve ser confundida com uma aprovação resistente ou construtiva da secção.
 
-\subsubsection{Validação da sapata}
+\subsubsection{CT07: exemplo 4.4 de Mosley, Bungey e Hulse}
+\label{sec:ct07}
 
-A validação do módulo de sapatas isoladas foi realizada com base no Exemplo 10.1 de Mosley et al \cite{Mosley}, correspondente ao dimensionamento de uma sapata centrada para um pilar quadrado. Este caso permite avaliar a coerência do algoritmo em três etapas fundamentais: o dimensionamento geotécnico em serviço, a verificação ao punçoamento em estado limite último e o dimensionamento da armadura inferior de flexão.
-
-\subsubsubsection{Enunciado do caso de validação}
-
-Considere-se uma sapata isolada que suporta um pilar quadrado com secção \(400 \times 400\ \text{mm}\). As ações características aplicadas são \(G_k = 1000\ \text{kN}\) e \(Q_k = 350\ \text{kN}\). A tensão admissível do terreno é \(\sigma_{adm}=200\ \text{kN/m}^2\). Os materiais considerados são betão C30/37 \((f_{ck}=30\ \text{MPa})\), aço A500 \((f_{yk}=500\ \text{MPa})\) e recobrimento nominal \(c_{nom}=50\ \text{mm}\). A Figura~\ref{fig:sapata_validacao_enunciado} apresenta a geometria base do caso de estudo.
+\paragraph{Enunciado, dados e método.}
+O exemplo 4.4 analisa uma viga retangular duplamente armada com $b=280\,\mathrm{mm}$, $d=510\,\mathrm{mm}$, $a'=50\,\mathrm{mm}$, $A_{st}=2410\,\mathrm{mm^2}$, $A_{sc}=628\,\mathrm{mm^2}$, $f_{ck}=25\,\mathrm{MPa}$ e $f_{yk}=500\,\mathrm{MPa}$. Na aplicação utilizam-se C25/30, A500 e $\alpha_{cc}=0,85$. O formulário inclui ainda $h=52\,\mathrm{cm}$ para completar a geometria da secção, embora o exemplo bibliográfico apresente explicitamente a altura útil $d$. A resolução original está no \hyperref[an:mosley44]{Anexo E}, e o relatório da aplicação no \hyperref[ap:ct07]{Apêndice A.7}.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.1, >=Stealth]
-\draw[thick] (0,0) rectangle (5,5);
-\draw[thick, fill=gray!20] (2.143,2.143) rectangle (2.857,2.857);
-\draw[<->] (0,-0.5) -- (5,-0.5) node[midway, below] {$2.80\ \text{m}$};
-\draw[<->] (-0.5,0) -- (-0.5,5) node[midway, left] {$2.80\ \text{m}$};
-\draw[<->] (2.143,3.1) -- (2.857,3.1) node[midway, above] {$400\ \text{mm}$};
-\draw[dashed] (2.143,2.857) -- (2.143,3.2);
-\draw[dashed] (2.857,2.857) -- (2.857,3.2);
-\draw[dashed] (2.857,2.857) -- (3.3,2.857);
-\draw[dashed] (2.857,2.143) -- (3.3,2.143);
-\draw[<->] (3.1,2.143) -- (3.1,2.857) node[midway, right] {$400\ \text{mm}$};
-\node[align=left] at (7.1,4.4) {$G_k = 1000\ \text{kN}$};
-\node[align=left] at (7.1,3.8) {$Q_k = 350\ \text{kN}$};
-\node[align=left] at (7.4,3.2) {$\sigma_{adm} = 200\ \text{kN/m}^2$};
-\node[align=left] at (7.0,2.6) {$f_{ck} = 30\ \text{MPa}$};
-\node[align=left] at (7.0,2.0) {$f_{yk} = 500\ \text{MPa}$};
-\end{tikzpicture}
-\caption{Geometria e dados de partida da sapata isolada de validação.}
-\label{fig:sapata_validacao_enunciado}
+\input{figuras_tikz/CT07_Enunciado}
+\caption{CT07: secção duplamente armada e dados do exemplo 4.4 de Mosley et al. A altura $h^\ast$ completa os dados do formulário e não é uma cota indicada no enunciado.}
+\label{fig:ct07_enunciado}
 \end{figure}
 
-\subsubsubsection{Resolução}
+\paragraph{Síntese da resolução publicada.}
+O livro determina $s\simeq195\,\mathrm{mm}$ e $x=s/0,8\simeq244\,\mathrm{mm}$. Verifica a cedência de ambas as armaduras e obtém $M_{Rd}\simeq443\,\mathrm{kN\,m}$. Na última substituição numérica impressa, a figura do enunciado identifica $A'_{s}=628\,\mathrm{mm^2}$, enquanto a expressão utiliza $620\,\mathrm{mm^2}$. Esta diferença editorial e o arredondamento de $s$ devem ser considerados na interpretação da comparação.
 
-Na verificação em estado limite de utilização, Mosley et al. consideram um peso próprio aproximado da sapata de \(150\ \text{kN}\), pelo que a carga total de serviço é:
-\begin{equation}
-N_{ser}=1150+350=1500\ \text{kN}
-\end{equation}
+\paragraph{Resolução pela aplicação e comparação com o livro.}
+Com as áreas da figura, o relatório 281 apresenta $x=24,42\,\mathrm{cm}$, $A_{st}=24,10\,\mathrm{cm^2}$, $A_{sc}=6,28\,\mathrm{cm^2}$ e $M_{Rd}=445,07\,\mathrm{kN\,m}$. Face aos $443,00\,\mathrm{kN\,m}$ apresentados no livro, a diferença é:
+\[
+\Delta M_{Rd}=445,07-443,00=2,07\,\mathrm{kN\,m},\qquad
+\delta_M=100\frac{2,07}{443,00}=0,47\%.
+\]
+A aplicação informa também $x/d=0,48>0,45$, pelo que a verificação indicativa de ductilidade não fica satisfeita, embora a determinação do momento resistente tenha sido concluída.
 
-A área mínima necessária da base é:
-\begin{equation}
-A_{req}=\frac{1500}{200}=7.50\ \text{m}^2
-\end{equation}
+\begin{table}[H]\centering
+\caption{CT07: valores do exemplo 4.4 e resultados do relatório 281 da aplicação.}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Grandeza & Livro & Aplicação & Diferença\\\midrule
+$A_{st}$ ($\mathrm{cm^2}$) & 24,10 & 24,10 & 0,00\\
+$A_{sc}$ ($\mathrm{cm^2}$) & 6,28 & 6,28 & 0,00\\
+$x$ ($\mathrm{cm}$) & $\simeq24,40$ & 24,42 & $\simeq0,02$\\
+$M_{Rd}$ ($\mathrm{kN\,m}$) & 443,00 & 445,07 & 2,07\\
+\bottomrule\end{tabular}\end{table}
 
-Adota-se uma sapata quadrada com:
-\begin{equation}
-A=B=2.80\ \text{m}
-\end{equation}
-e área:
-\begin{equation}
-A_{base}=2.80\times 2.80 = 7.84\ \text{m}^2
-\end{equation}
+\paragraph{Conclusão do caso.}
+O CT07 acrescenta um valor independente de momento resistente aos casos complementares CT05 e CT06. A diferença de $0,47\%$ é pequena, mas não deve ser atribuída exclusivamente ao arredondamento: o livro apresenta uma inconsistência entre a área de armadura comprimida da figura e a substituição numérica final. O caso confirma a proximidade entre as resoluções dentro das hipóteses utilizadas, sem transformar a condição informativa de ductilidade num critério automaticamente satisfeito.
 
-Em estado limite último, a carga de cálculo é:
-\begin{equation}
-N_{Ed}=1.35\times 1000 + 1.5\times 350 = 1875\ \text{kN}
-\end{equation}
 
-A tensão média no terreno é:
-\begin{equation}
-\sigma_{Ed}=\frac{1875}{2.8^2}=239\ \text{kN/m}^2
-\end{equation}
+\subsection{Dimensionamento de secções em flexão composta com compressão}
 
-Adotando \(H=600\ \text{mm}\) e altura útil média \(d=520\ \text{mm}\), o punçoamento é verificado no perímetro de controlo:
-\begin{equation}
-u_1 = 4\times 400 + 4\pi\times 520 = 8134\ \text{mm}
-\end{equation}
+\subsubsection{CT08: exemplo 9.3 de Mosley, Bungey e Hulse}
+\label{sec:ct08}
 
-A força de punçoamento é:
-\begin{equation}
-V_{Ed}=239(2.8^2-5.22)=626\ \text{kN}
-\end{equation}
-
-A armadura de flexão é calculada a partir do momento crítico na face do pilar:
-\begin{equation}
-M_{Ed}=(239\times 2.8 \times 1.2)\times \frac{1.2}{2}=482\ \text{kNm}
-\end{equation}
-
-A área requerida é:
-\begin{equation}
-A_s=\frac{482\times 10^6}{0.87\times 500 \times (0.95\times 520)} = 2243\ \text{mm}^2
-\end{equation}
-
-A solução adotada por Mosley et al. é:
-\begin{equation}
-12\phi16 @ 225\ \text{mm\ e.w.}
-\end{equation}
-com área fornecida \(A_{s,prov}=2412\ \text{mm}^2\). Na verificação final, a resistência ao punçoamento sem armadura transversal é:
-\begin{equation}
-V_{Rd,c}=1691\ \text{kN}
-\end{equation}
-pelo que a solução é considerada segura.
-
-\subsubsubsection{Resolução pela aplicação}
-
-Na aplicação, o processo é iterativo e organizado em três fases. Na fase geotécnica, parte-se da carga de serviço equivalente:
-\begin{equation}
-N_k \approx \frac{1875}{1.4}=1339.29\ \text{kN}
-\end{equation}
-
-A área teórica necessária é:
-\begin{equation}
-A_{req}=\frac{1339.29}{200}=6.70\ \text{m}^2
-\end{equation}
-
-Para incorporar de forma simplificada o peso próprio e efeitos adicionais, a aplicação majora esta área em 20\%:
-\begin{equation}
-A_{maj}=1.20\times 6.70=8.04\ \text{m}^2
-\end{equation}
-
-Sendo o pilar quadrado, assume-se inicialmente uma sapata quadrada:
-\begin{equation}
-A=B=\sqrt{8.04}=2.83\ \text{m}
-\end{equation}
-
-Na iteração geotécnica, com altura estimada \(H_{est}=0.40\ \text{m}\), o peso próprio é:
-\begin{equation}
-W_k = 2.83\times 2.83\times 0.40\times 25=80.36\ \text{kN}
-\end{equation}
-
-A carga total de serviço é:
-\begin{equation}
-N_{total,k}=1339.29+80.36=1419.64\ \text{kN}
-\end{equation}
-
-Sem excentricidade, as tensões extremas no terreno coincidem:
-\begin{equation}
-\sigma_{max}=\sigma_{min}=176.67\ \text{kPa}
-\end{equation}
-
-Como este valor é inferior à tensão admissível, a aplicação arredonda as dimensões finais para:
-\begin{equation}
-A=B=2.85\ \text{m}
-\end{equation}
-
-Em estado limite último:
-\begin{equation}
-f_{cd}=\frac{30}{1.5}=20.00\ \text{MPa}
-\end{equation}
-\begin{equation}
-f_{yd}=\frac{500}{1.15}=434.78\ \text{MPa}
-\end{equation}
-\begin{equation}
-\sigma_{Ed}=\frac{1875}{2.85\times 2.85}=230.84\ \text{kN/m}^2
-\end{equation}
-
-Na verificação ao punçoamento, a aplicação encontra iterativamente como primeiro valor satisfatório:
-\begin{equation}
-d=480\ \text{mm}
-\end{equation}
-
-Para este valor:
-\begin{equation}
-u_1 = 2(400+400)+2\pi(480)=4616\ \text{mm}
-\end{equation}
-\begin{equation}
-A_{crit}=(0.400+\pi\times 0.480)^2=3.64\ \text{m}^2
-\end{equation}
-\begin{equation}
-k=1+\sqrt{\frac{200}{480}}=1.645
-\end{equation}
-\begin{equation}
-V_{Ed}=1875 - 230.84\times 3.64=1034.67\ \text{kN}
-\end{equation}
-\begin{equation}
-V_{Rd,c}=1078.97\ \text{kN}
-\end{equation}
-
-Como \(V_{Ed}\leq V_{Rd,c}\), a altura útil é aceite. A altura total resulta:
-\begin{equation}
-H \approx 480+50+\frac{16}{2}=538\ \text{mm}
-\end{equation}
-sendo arredondada para:
-\begin{equation}
-H = 550\ \text{mm}
-\end{equation}
-
-No dimensionamento à flexão, como a sapata é quadrada e o carregamento é centrado, os voos são iguais:
-\begin{equation}
-l_x=l_y=\frac{2.85-0.40}{2}=1.225\ \text{m}
-\end{equation}
-
-O momento por metro em cada direção é:
-\begin{equation}
-M_{Ed,x}=M_{Ed,y}=\frac{230.84\times 1.225^2}{2}=173.20\ \text{kNm/m}
-\end{equation}
-
-A armadura necessária é:
-\begin{equation}
-A_{s,x,req}=8.92\ \text{cm}^2/\text{m}
-\end{equation}
-\begin{equation}
-A_{s,y,req}=9.07\ \text{cm}^2/\text{m}
-\end{equation}
-
-A armadura mínima calculada é:
-\begin{equation}
-A_{s,min}=7.47\ \text{cm}^2/\text{m}
-\end{equation}
-
-A aplicação adota então uma malha única em ambas as direções:
-\begin{equation}
-13\phi16 \ \text{em X e Y}
-\end{equation}
-com:
-\begin{equation}
-A_{s,prov,total}=13\times 2.01 = 26.14\ \text{cm}^2
-\end{equation}
-e área distribuída:
-\begin{equation}
-A_{s,prov}= \frac{26.14}{2.85}=9.17\ \text{cm}^2/\text{m}
-\end{equation}
-correspondendo a espaçamento real aproximado:
-\begin{equation}
-s \approx 228\ \text{mm}
-\end{equation}
+\paragraph{Enunciado, dados e método.}
+O pilar tem secção $300\times400\,\mathrm{mm}$, $d=340\,\mathrm{mm}$ e $a'=80\,\mathrm{mm}$. Está sujeito a $N_{Ed}=1100\,\mathrm{kN}$ de compressão e $M_{Ed}=230\,\mathrm{kN\,m}$. Utilizam-se $f_{ck}=25\,\mathrm{MPa}$, $f_{yk}=500\,\mathrm{MPa}$ e $\alpha_{cc}=0,85$ na aplicação. O exercício procura uma distribuição assimétrica que minimize a soma das áreas. A resolução encontra-se reproduzida no \hyperref[an:mosley93]{Anexo F}.
 
 \begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[>=latex, scale=2.3]
-        \path[use as bounding box] (-1.5, -1.2) rectangle (4.5, 3.5);
-        \draw[thick] (0,0) rectangle (2.85, 2.85);
-        \draw[thick, fill=gray!30] (1.225, 1.225) rectangle (1.625, 1.625);
-        \foreach \x in {0.2, 0.404, 0.608, 0.812, 1.016, 1.22, 1.425, 1.63, 1.834, 2.038, 2.242, 2.446, 2.65} {
-            \draw[blue!60, very thin] (\x, 0.1) -- (\x, 2.75);
-            \draw[red!60, very thin] (0.1, \x) -- (2.75, \x);
-        }
-        \node[rotate=90, text=blue!80!black] at (-0.8, 1.425) {\small Dir Y: 13$\varnothing$16};
-        \node[text=red!80!black] at (1.425, -0.8) {\small Dir X: 13$\varnothing$16};
-        \draw[|<->|] (0, 3.1) -- (2.85, 3.1) node[midway, above] {\small $2{,}85\ \text{m}$};
-        \draw[|<->|] (3.1, 0) -- (3.1, 2.85) node[midway, right] {\small $2{,}85\ \text{m}$};
-    \end{tikzpicture}
-    
-    \vspace{0.2cm}
-    \centerline{(a) Planta}
-\end{figure}
-
-%\newpage
-
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[>=latex, scale=2.3]
-        \path[use as bounding box] (-1.5, -1.6) rectangle (4.5, 2.1);
-        \draw[thick] (0, 0) -- (2.85, 0) -- (2.85, 0.55) -- (0, 0.55) -- cycle;
-        \draw[thick, fill=gray!30] (1.225, 0.55) rectangle (1.625, 1.5);
-        \draw[thick] (1.1, 1.4) -- (1.75, 1.4); 
-        \draw[thick, red] (0.1, 0.08) -- (2.75, 0.08);
-        \foreach \x in {0.2, 0.404, 0.608, 0.812, 1.016, 1.22, 1.425, 1.63, 1.834, 2.038, 2.242, 2.446, 2.65} {
-            \filldraw[blue] (\x, 0.14) circle (1.5pt);
-        }
-        \draw[|<->|] (-0.5, 0) -- (-0.5, 0.55) node[midway, left] {\small $550\ \text{mm}$};
-        \draw[|<->|] (1.225, 1.7) -- (1.625, 1.7) node[midway, above] {\small $400\ \text{mm}$};
-        \draw[|<->|] (0, -0.6) -- (2.85, -0.6) node[midway, below] {\small $2{,}85\ \text{m}$};
-        \node at (1.425, -1.2) {\small Espaçamento real: $s \approx 228\ \text{mm}$};
-    \end{tikzpicture}
-    
-    \vspace{0.2cm}
-    \centerline{(b) Corte A-A}
-    
-    \vspace{0.6cm}
-    \caption{Sapata dimensionada pela aplicação: (a) planta de armaduras e (b) corte transversal.}
-    \label{fig:sapata_aplicacao}
-\end{figure}
-
-\begin{table}[H]
 \centering
-\caption{Comparação entre referência e a aplicação para a sapata isolada.}
-\label{tab:comp_sapata}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Parâmetro} & \textbf{Mosley et al.} & \textbf{Aplicação} \\
-\midrule
-Dimensões \(A\times B\) [m] & \(2.80\times 2.80\) & \(2.85\times 2.85\) \\
-Espessura \(H\) [m] & 0.60 & 0.55 \\
-Área da base [m\(^2\)] & 7.84 & 8.12 \\
-\(\sigma_{Ed}\) [kN/m\(^2\)] & 239.00 & 230.84 \\
-Altura útil \(d\) [mm] & 520 & 480 \\
-\(V_{Ed}\) punçoamento [kN] & 626 & 1034.67 \\
-\(V_{Rd,c}\) [kN] & 1691 & 1078.97 \\
-Armadura requerida & \(2243\ \text{mm}^2\) & \(9.07\ \text{cm}^2/\text{m}\) \\
-Armadura adotada & \(12\phi16 @ 225\ \text{mm}\) & \(13\phi16\), \(s\approx 228\ \text{mm}\) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{figuras_tikz/CT08_Enunciado}
+\caption{CT08: secção e dados do enunciado. Adaptado de Mosley et al., exemplo 9.3, figura 9.13. Diagrama de deformações esquemático, com profundidade da linha neutra por determinar. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct08_enunciado}
+\end{figure}
 
-\subsubsubsection{Comparação dos resultados}
+\paragraph{Síntese da resolução do livro.}
+O procedimento varia a profundidade da linha neutra. Para a tentativa $x=190\,\mathrm{mm}$,
+\[
+\varepsilon_{sc}=0,0035\frac{190-80}{190}=0,00203,
+\qquad
+\varepsilon_{st}=0,0035\frac{340-190}{190}=0,00276.
+\]
+A tensão superior é aproximadamente $406\,\mathrm{MPa}$. O livro desconta o betão deslocado pela armadura comprimida, usando $\sigma'_{sc}=406-0,567\times25\simeq392\,\mathrm{MPa}$. Com $e\simeq209\,\mathrm{mm}$ e $s=0,8x=152\,\mathrm{mm}$,
+\[
+A'_s=\frac{1100\times10^3(209+140)-0,567\times25\times300\times152(340-76)}
+{392(340-80)}\simeq2093\,\mathrm{mm^2}.
+\]
+O equilíbrio axial fornece $A_s\simeq843\,\mathrm{mm^2}$, totalizando $2936\,\mathrm{mm^2}$. Após comparar outras posições, o livro situa o mínimo em $x\simeq210\,\mathrm{mm}$ e apresenta $A'_s=1837\,\mathrm{mm^2}$ e $A_s=891\,\mathrm{mm^2}$, num total de $2728\,\mathrm{mm^2}$. As áreas de varões posteriormente escolhidas, $2098$ e $1119\,\mathrm{mm^2}$, não são as áreas teóricas usadas na comparação.
 
-As duas soluções são estruturalmente coerentes e da mesma ordem de grandeza. A aplicação conduz a uma base ligeiramente maior em planta, mas a uma espessura total inferior, refletindo a natureza iterativa do algoritmo e a forma própria como este trata a verificação geotécnica, a estimativa do peso próprio e a procura do primeiro valor satisfatório de altura útil ao punçoamento. Apesar dessas diferenças, a solução final mantém margens de segurança adequadas e confirma a robustez do módulo desenvolvido.
+\paragraph{Resolução pela aplicação.}
+O serviço pesquisa as soluções admissíveis de equilíbrio e minimiza $A_{sc}+A_{st}$ no domínio implementado. A correção $\sigma'_{sc}=\sigma_{sc}-f_{cd}$ é mantida. Com unidades coerentes, as áreas são calculadas a partir de
+\[
+A_{sc}=\frac{N_{Ed}(e+d-h/2)-F_c(d-0,4x)}
+{(\sigma_{sc}-f_{cd})(d-a')},
+\qquad
+A_{st}=\frac{F_c+(\sigma_{sc}-f_{cd})A_{sc}-N_{Ed}}{\sigma_{st}},
+\]
+onde $F_c=0,8bxf_{cd}$. Obtém-se $x=20,9732\,\mathrm{cm}$, $A_{sc}=18,4925\,\mathrm{cm^2}$ e $A_{st}=8,9148\,\mathrm{cm^2}$. A solução está na transição de cedência da armadura tracionada. A armadura superior apresenta $\sigma_{sc}=432,99\,\mathrm{MPa}$, ligeiramente abaixo de $f_{yd}=434,78\,\mathrm{MPa}$, em vez da cedência arredondada assumida na leitura final do livro.
 
-\subsection{Conclusão da Validação}
+O relatório do registo 278, no \hyperref[ap:ct08]{Apêndice A.8}, apresenta os resultados e os resíduos de equilíbrio arredondados a $0,00$. As resultantes internas indicadas são $F_c=713,09\,\mathrm{kN}$, $F_{sc}=774,51\,\mathrm{kN}$ e $F_{st}=387,60\,\mathrm{kN}$, cuja combinação $F_c+F_{sc}-F_{st}$ reproduz $1100\,\mathrm{kN}$ à precisão de apresentação.
 
-A análise dos três casos de estudo confirma a consistência global da aplicação desenvolvida para o dimensionamento de vigas, pilares e sapatas isoladas segundo o Eurocódigo 2. Em todos os casos, os resultados obtidos revelaram concordância satisfatória com exemplos de referência da literatura, demonstrando que os algoritmos implementados reproduzem de forma coerente os principais procedimentos de cálculo, verificação e seleção construtiva da armadura.
+\begin{table}[H]\centering
+\caption{CT08: comparação das soluções teóricas de armadura assimétrica.}
+\begin{tabular}{|@{}l|r|r|r|r@{}|}\hline
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\hline
+$A_{sc}$ ($\mathrm{cm^2}$) & 18,37 & 18,49 & 0,12 & 0,65\\\hline
+$A_{st}$ ($\mathrm{cm^2}$) & 8,91 & 8,91 & 0,00 & 0,00\\\hline
+$A_{sc}+A_{st}$ ($\mathrm{cm^2}$) & 27,28 & 27,41 & 0,13 & 0,48\\\hline
+$x$ (cm) & $\simeq21,00$ & 20,97 & $\simeq-0,03$ & $\simeq-0,14$\\
+\hline\end{tabular}\end{table}
 
-No caso das vigas, a comparação com Goodchild et al. mostrou que a aplicação conduz a resultados muito próximos da resolução de referência, embora recorra a um procedimento mais rigoroso no recálculo da altura útil e do braço mecânico, com base na solução efetivamente adotada. Esta diferença metodológica traduz-se numa ligeira variação da área de armadura requerida, mas não compromete a coerência resistente nem a conformidade regulamentar da solução final.
+\paragraph{Conclusão do caso.}
+A solução numérica aproxima-se do mínimo identificado no livro, com uma diferença de $0,48\%$ na área total impressa. A pesquisa contínua do programa, a leitura gráfica do livro e os arredondamentos próximos da cedência ajudam a compreender essa diferença. Embora os valores de $A_{st}$ sejam iguais quando arredondados a duas casas decimais, existem pequenas diferenças nos valores obtidos antes do arredondamento. O resultado sustenta a coerência do dimensionamento da secção para este par de esforços; não verifica a estabilidade do pilar.
 
-Na validação do pilar, verificou-se igualmente boa concordância na definição geométrica, no comprimento eficaz e no cálculo da esbelteza. As diferenças observadas na classificação do elemento como esbelto ou não esbelto resultam essencialmente da adoção de parâmetros normativos distintos entre a referência bibliográfica e a aplicação, nomeadamente no valor de $\alpha_{cc}$ e no parâmetro $C$ da esbelteza limite. Assim, a divergência não decorre de erro de formulação, mas de opções explícitas de modelação normativa, sendo a resposta da aplicação coerente com os critérios implementados.
+\subsubsection{CT09: exercício 3 de Barros e Figueiras}
+\label{sec:ct09}
 
-No caso da sapata isolada, a validação evidenciou a capacidade da aplicação para articular verificações geotécnicas e estruturais através de uma abordagem iterativa. Apesar de se observarem pequenas diferenças nas dimensões finais em planta, na espessura adotada e na discretização da armadura, a solução obtida manteve-se da mesma ordem de grandeza da solução bibliográfica e respeitou simultaneamente as verificações de tensão no solo, punçoamento e flexão. Este resultado confirma a robustez do algoritmo de dupla iteração e a sua adequação ao tipo de problema em estudo.
+\paragraph{Enunciado, dados e método.}
+Considera-se uma secção $40\times60\,\mathrm{cm}$, com $d=54\,\mathrm{cm}$ e $a'=6\,\mathrm{cm}$, sujeita a $N_{Ed}=1000\,\mathrm{kN}$ de compressão e $M_{Ed}=500\,\mathrm{kN\,m}$. Os materiais são C35 e S500. Na aplicação selecionam-se C35/45, A500 e $\alpha_{cc}=1,00$. O exercício apresenta várias distribuições de armadura; a comparação principal incide na alternativa d), com armadura resistente superior nula, por corresponder à solução de menor área encontrada pelo programa. O exercício original está reproduzido no \hyperref[an:barros3]{Anexo G}.
 
-De forma transversal aos três módulos analisados, conclui-se que as diferenças residuais relativamente às referências não devem ser interpretadas como incongruências do sistema, mas antes como consequência de arredondamentos, critérios conservadores, diferentes anexos normativos, procedimentos iterativos mais rigorosos e discretização construtiva das armaduras. Neste sentido, a validação realizada permite afirmar que a aplicação constitui uma ferramenta tecnicamente credível, computacionalmente estável e metodologicamente coerente com os fundamentos teóricos e normativos adotados ao longo da dissertação.
+\begin{figure}[H]
+\centering
+\input{figuras_tikz/CT09_Enunciado}
+\caption{CT09: secção e dados do enunciado. Adaptado de Barros e Figueiras, exercício 3, figura 7. A representação da armadura é esquemática e não define o número nem o diâmetro dos varões.}
+\label{fig:ct09_enunciado}
+\end{figure}
 
-Para além da comparação com a bibliografia, a incorporação de testes unitários automatizados reforça a fiabilidade do sistema, assegurando que alterações futuras ao código possam ser verificadas de forma objetiva e repetível. Assim, o processo de validação desenvolvido não só confirma a correção da implementação atual, como estabelece também uma base sólida para a evolução futura da aplicação, quer ao nível do alargamento a novos elementos estruturais, quer na integração com ferramentas complementares de análise e projeto.
+\paragraph{Síntese da resolução do livro.}
+Com $f_{cd}\simeq23,3\,\mathrm{MPa}$ e $f_{yd}\simeq435\,\mathrm{MPa}$, os esforços reduzidos referidos à altura total são $\mu=0,149$ e $\nu=0,179$. Na alternativa d), o momento em relação à armadura inferior é, tomando a compressão como positiva,
+\[
+M_{Ed,s}=M_{Ed}+N_{Ed}(h/2-a)
+=500+1000(0,60/2-0,06)=740\,\mathrm{kN\,m}.
+\]
+Esta escrita reproduz a substituição numérica do exercício com uma convenção explícita para o sinal de $N_{Ed}$. Segue-se
+\[
+\mu_s=\frac{740}{0,40\times0,54^2\times23300}=0,272.
+\]
+Os coeficientes tabelados são $\omega_{1s}=0,3268$ e $\alpha=0,4038$, pelo que
+\[
+A_s=\frac{0,3268\times0,40\times0,54\times23300-1000}{435000}
+\times10^4\simeq14,8\,\mathrm{cm^2},
+\]
+\[
+A'_s=0,\qquad x=0,4038\times54\simeq21,8\,\mathrm{cm}.
+\]
+As alternativas simétricas exigem áreas totais superiores: $24,8\,\mathrm{cm^2}$ pela tabela e cerca de $25,7\,\mathrm{cm^2}$ pelo ábaco. Estas alternativas não são referências equivalentes para uma pesquisa sem imposição de simetria.
+
+\paragraph{Resolução pela aplicação.}
+O programa utiliza $f_{cd}=35/1,5=23,3333\,\mathrm{MPa}$ e $f_{yd}=434,7826\,\mathrm{MPa}$. A pesquisa encontra a fronteira $A_{sc}=0$. Nessa fronteira, o equilíbrio em torno da armadura inferior reduz-se a
+\[
+740=0,8\times0,40\times x\times23333,3333(0,54-0,4x),
+\]
+com $x$ em metros. A solução admissível é $x=0,2190865\,\mathrm{m}$. Resulta
+\[
+F_c=1635,8457\,\mathrm{kN},\qquad
+A_{st}=\frac{1635,8457-1000}{434782,6087}\times10^4
+=14,6245\,\mathrm{cm^2}.
+\]
+O relatório do registo 282, no \hyperref[ap:ct09]{Apêndice A.9}, documenta esta execução da aplicação. O resultado corresponde à área resistente teórica para os esforços considerados; a área superior nula não é uma indicação para omitir armadura construtiva num pilar.
+
+\begin{table}[H]\centering
+\caption{CT09: comparação com a alternativa d) do exercício.}
+\begin{tabular}{|@{}l|r|r|r|r@{}|}\hline
+Grandeza & Livro & Aplicação & $\Delta q$ & $\delta_q$ (\%)\\\hline
+$A_{st}$ ($\mathrm{cm^2}$) & 14,80 & 14,62 & $-0,18$ & $-1,22$\\\hline
+$A_{sc}$ ($\mathrm{cm^2}$) & 0,00 & 0,00 & 0,00 & n.a.\\\hline
+$x$ (cm) & 21,80 & 21,91 & 0,11 & 0,50\\
+\hline\end{tabular}\end{table}
+
+\paragraph{Conclusão do caso.}
+O programa encontra a mesma configuração resistente da alternativa d), com uma diferença de $0,18\,\mathrm{cm^2}$ na área tracionada. A resolução tabelada e a resolução direta não coincidem exatamente, pelo que a diferença deve ser interpretada em conjunto com os coeficientes e resistências utilizados. O próprio exercício salienta que a solução económica para estes esforços pode deixar de ser adequada quando existem outros sentidos de solicitação ou exigências de disposição de armaduras. A aplicação não substitui essa análise ao devolver uma área resistente superior nula.
+
+
+
+
+\subsection{Discussão dos resultados}
+\label{sec:cap6_discussao}
+
+Os casos de dimensionamento com armadura simples mostram diferenças inferiores a $0,5\%$ nas áreas impressas. No CT04, em que os critérios de dimensionamento com armadura dupla são próximos, a diferença na área total é $0,27\%$. Estes resultados sustentam a coerência dos cálculos para as geometrias, materiais e esforços ensaiados, tendo em conta a precisão das resoluções publicadas.
+
+O CT03 exige outra leitura. A maior diferença na armadura comprimida decorre sobretudo de uma escolha distinta da posição da linha neutra. Reduzir esta comparação a uma percentagem de erro ocultaria a razão pela qual as áreas diferem. A aplicação reproduz o seu critério de dimensionamento, mas não a opção de distribuição selecionada pelo livro. O CT06 completa esta análise: a resolução publicada apresenta $A_{st}=44,50\,\mathrm{cm^2}$ e $A_{sc}=8,90\,\mathrm{cm^2}$ para $M_{Ed}=800\,\mathrm{kN\,m}$, enquanto o relatório da aplicação utiliza $44,60\,\mathrm{cm^2}$ de armadura tracionada e determina $M_{Rd}=799,88\,\mathrm{kN\,m}$. Como os objetivos do cálculo e os dados de armadura são distintos, esta comparação não constitui uma verificação direta de igualdade dos resultados. Para a secção ensaiada na aplicação, a resistência fica ligeiramente abaixo do momento solicitante do livro e a condição informativa de ductilidade não é satisfeita.
+
+Nos pilares e nas vigas também a comparação recai sobre áreas requeridas, antes da escolha de varões. O CT08 aproxima-se da solução assimétrica de menor área identificada graficamente no livro. O CT09 recupera a fronteira de armadura resistente superior nula. Os dois resultados exercitam comportamentos diferentes da pesquisa numérica: uma transição de cedência e uma fronteira de área. A verificação geométrica dos relatórios mostra que, no CT08, $a=8{,}00\,\mathrm{cm}$ e $0{,}8X\simeq16{,}78\,\mathrm{cm}$; no CT09, $a=6{,}00\,\mathrm{cm}$ e $0{,}8X\simeq17{,}53\,\mathrm{cm}$. Ambos ficam, portanto, no domínio $a\leq0{,}8X$, relevante para a correção da tensão da armadura comprimida discutida nos Capítulos 3 e 4. O equilíbrio verificado nestes pontos reforça a consistência das soluções encontradas, mas não prova que a pesquisa encontre o mínimo global para qualquer entrada possível. As áreas obtidas também não dispensam as verificações construtivas de armadura mínima e máxima em pilares da cláusula 9.5.2 do EC2 \parencite{EN1992}. Para os dados destes dois exemplos, a armadura total calculada é superior aos limites mínimos recomendados e inferior a $0{,}04A_c$: no CT08, $A_{s,\min}\simeq2{,}53\,\mathrm{cm^2}$ e $0{,}04A_c=48{,}0\,\mathrm{cm^2}$, para $A_s=27{,}41\,\mathrm{cm^2}$; no CT09, $A_{s,\min}=4{,}80\,\mathrm{cm^2}$ e $0{,}04A_c=96{,}0\,\mathrm{cm^2}$, para $A_s=14{,}62\,\mathrm{cm^2}$. Esta comparação de áreas totais não verifica o diâmetro, a posição dos varões nos cantos ou a armadura transversal exigida para um pilar real.
+
+
+Os relatórios da aplicação e os excertos dos exercícios bibliográficos permitem acompanhar as comparações e distinguir os valores publicados dos resultados calculados. Esta rastreabilidade é particularmente necessária nos CT05 e CT06. Como reutilizam exercícios de dimensionamento, acrescentam testes ao módulo resistente, mas não aumentam o número de exercícios bibliográficos independentes. O CT07 acrescenta um exercício bibliográfico independente com um momento resistente publicado. No total são apresentados nove casos de teste, baseados em sete exercícios bibliográficos distintos.
+
+O conjunto não cobre todos os ramos dos modelos. As vigas de momento resistente aqui estudadas apresentam armaduras em cedência; faltam exemplos independentes que explorem sistematicamente os ramos com aço elástico. Também não se ensaiam, com estes exercícios, todas as fronteiras geométricas ou todas as combinações de esforços admissíveis no módulo de pilares.  %Os testes automáticos de regressão e de integração continuam a ser necessários, embora respondam a questões diferentes das comparações bibliográficas.
+
+O alcance físico permanece limitado à secção transversal e às hipóteses implementadas. Os resultados não constituem uma verificação completa de um elemento estrutural: não abrangem, neste conjunto, a análise de estabilidade, os efeitos de segunda ordem, o esforço transverso ou os estados limites de utilização. A escolha e a disposição construtiva dos varões exigem verificações próprias. Do mesmo modo, não se estabelece uma tolerância percentual universal de aceitação a partir destes exemplos; a interpretação depende de se compararem as mesmas grandezas sob as mesmas condições.
+
+A evidência obtida apoia a utilização da aplicação como instrumento de cálculo e de acompanhamento didático dos casos estudados. Para alargar essa conclusão, será necessário acrescentar referências independentes para os ramos ainda não cobertos e acompanhar as futuras alterações do código com novos testes. Os relatórios dos casos CT01 a CT09 identificam a M.J. Structural Tools v1.2, disponibilizada através do PythonAnywhere.
+
+
+\subsection{Ensaios automatizados de regressão e de integração}
+\label{sec:cap6_testes_automatizados}
+
+Para além dos casos bibliográficos CT01 a CT09, o repositório da M.J. Structural Tools contém o ficheiro \texttt{calculos/tests.py}. Na revisão Git identificada pelo commit \texttt{33232d20d754efdaa6f2007f911904eb49849776}, o ficheiro inclui 37 métodos de teste distribuídos por três classes. Os métodos abrangem a regressão numérica dos serviços de cálculo, a geração de representações SVG e os pedidos de integração efetuados com o cliente de testes Django.
+
+Os testes numéricos verificam valores de regressão previamente fixados para áreas de armadura e momentos resistentes, bem como resíduos de equilíbrio e alguns estados de tensão. Estes valores constituem referências de regressão: não são calculados por um segundo motor independente. Os testes de apresentação examinam a presença de campos e informações nas memórias e nos diagramas; os testes de integração exercitam pedidos GET e POST, a persistência dos cálculos no histórico, a eliminação de registos e a identificação dos relatórios PDF.
+
+A bateria de testes foi executada localmente, em ambiente Windows, a partir da pasta de trabalho identificada como \textit{MJ\_Structural\_Tools\_v1.2\_Final}. O comando efetivamente utilizado foi:
+\begin{center}
+\fbox{\texttt{python manage.py test calculos}}
+\end{center}
+O registo da execução em PowerShell apresenta a descoberta de 37 testes, a criação de uma base de dados temporária, a inexistência de problemas na verificação do sistema Django e a conclusão dos 37 testes em 1,483 segundos, com a indicação final \texttt{OK}. A execução terminou sem falhas nem erros. Surgiram mensagens \texttt{GLib-GIO-WARNING} associadas a aplicações registadas no Windows, sem alteração do estado final da execução. O excerto do registo encontra-se no \hyperref[ap:tests_pseudocodigo]{Apêndice B}.
+
+A rastreabilidade do ambiente foi completada com dois comandos adicionais, executados no mesmo diretório de trabalho: \texttt{git rev-parse HEAD}, que devolveu o commit \texttt{33232d20d754efdaa6f2007f911904eb49849776}, e \texttt{python --version}, que identificou \texttt{Python 3.13.14}. O resultado \texttt{OK} fica, deste modo, associado ao ambiente de execução local, ao commit apontado por \texttt{HEAD} e à versão de Python indicada. O comando Git não informa sobre possíveis modificações locais não submetidas a commit, pelo que a ausência dessas alterações não pode ser inferida apenas destes registos. Os testes incluem comparações com valores de regressão previamente fixados; a sua aprovação não representa uma validação independente de todos os modelos resistentes.
+
+O pseudocódigo do \texttt{tests.py} encontra-se no \hyperref[ap:tests_pseudocodigo]{Apêndice B}. O objetivo desse apêndice é descrever a estratégia de verificação existente no código, sem confundir os testes de regressão com as comparações bibliográficas apresentadas neste capítulo. 

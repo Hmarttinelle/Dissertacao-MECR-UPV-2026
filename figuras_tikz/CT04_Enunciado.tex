@@ -1,0 +1,30 @@
+% CT04. Figura vetorial editável. Dimensões em cm.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth,line width=0.65pt]
+\tikzset{cota/.style={<->,thin},aux/.style={thin},rotulo/.style={fill=white,inner sep=1.5pt}}
+\draw (0,0) rectangle (2.1224,4.0);
+\draw[aux] (0,4.07) -- (0,4.65);
+\draw[aux] (2.1224489795918364,4.07) -- (2.1224489795918364,4.65);
+\draw[cota] (0,4.45) -- node[above] {$b=26\,\mathrm{cm}$} (2.1224489795918364,4.45);
+\draw[aux] (-1.6,0) -- (-.08,0);
+\draw[aux] (-1.6,4.0) -- (-.08,4.0);
+\draw[aux] (-1.6,0.4081632653061224) -- (-.08,0.4081632653061224);
+\draw[cota] (-1.4,0) -- node[rotulo,rotate=90] {$h= 49^{\ast}\,\mathrm{cm}$} (-1.4,4.0);
+\draw[cota] (-.65,0.4081632653061224) -- node[rotulo,rotate=90] {$d=44\,\mathrm{cm}$} (-.65,4.0);
+\fill (0.35,0.4081632653061224) circle (2pt);
+\fill (1.7724489795918363,0.4081632653061224) circle (2pt);
+\node[above] at (1.0612244897959182,0.4681632653061224) {$A_{st}$};
+\fill (0.35,3.5918367346938775) circle (2pt);
+\fill (1.7724489795918363,3.5918367346938775) circle (2pt);
+\node[below] at (1.0612244897959182,3.5018367346938777) {$A_{sc}$};
+\draw[aux] (2.2024489795918365,4.0) -- (2.9524489795918365,4.0);
+\draw[aux] (2.2024489795918365,3.5918367346938775) -- (2.9524489795918365,3.5918367346938775);
+\draw[cota] (2.7524489795918363,3.5918367346938775) -- (2.7524489795918363,4.0);
+\node[right] at (2.8024489795918366,3.795918367346939) {$a^{\prime}=5$};
+\node[anchor=west] at (5.3,4.0) {\textbf{Dados do enunciado}};
+\node[anchor=west] at (5.3,3.52) {$M_{Ed}=285\,\mathrm{kN\,m}$};
+\node[anchor=west] at (5.3,3.04) {$f_{ck}=25\,\mathrm{MPa}$};
+\node[anchor=west] at (5.3,2.56) {$f_{yk}=500\,\mathrm{MPa}$};
+\node[anchor=west] at (5.3,2.08) {$\alpha_{cc}=0,85$ (aplicação)};
+\node[anchor=west] at (5.3,1.6) {Determinar $A_{st}$ e $A_{sc}$.};
+\node[anchor=west,font=\footnotesize] at (-1.6,-.75) {Cotas em cm.};
+\end{tikzpicture}

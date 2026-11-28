@@ -2,15 +2,14 @@
 
 % Carrega as configurações (margens, pacotes, bibliografia)
 \input{packageConfig} 
-
-% Dados da Capa Provisória (O template diz para substituir pelo PDF oficial depois)
-%\title{\textcolor{blue}{A capa e a contracapa (modelo em pdf) devem ser inseridos antes da primeira página do trabalho}}
-%\author{\textcolor{blue}{retirar esta página depois}}
-%\date{ }
+\usepackage{pdflscape}
+\usepackage{placeins}
 
 \begin{document}
 
-% --- CAPA PROVISÓRIA ---
+% Capa e contracapa institucionais: duas páginas do modelo preenchido e corrigido.
+% Ambas ficam sem numeração visível; a numeração romana começa na Dedicatória.
+\includepdf[pages={1,2},pagecommand={\thispagestyle{empty}},fitpaper=true]{Capa_e_Contracapa.pdf}
 
 % --- PRÉ-TEXTUAIS ---
 \pagenumbering{roman}
@@ -79,28 +78,28 @@
 % Capítulo 2
 \newpage
 \section{ESTADO DA ARTE}
-\input{command_DiagramaBetao}
+\input{command_DiagramaBetaooutubro}
 \input{command_DiagramaAco}
 \input{F_Capitulo_2}
 
 % Capítulo 3
 \newpage
-\section{MODELOS DE CÁLCULO PARA ELEMENTOS EM BETÃO ARMADO}
+\section{MODELOS DE CÁLCULO PARA SECÇÕES DE BETÃO ARMADO}
 \input{F_Capitulo_3}
 
 % Capítulo 4
 \newpage
-\section{ALGORITMOS DE DIMENSIONAMENTO IMPLEMENTADOS}
+\section{IMPLEMENTAÇÃO DOS MODELOS}
 \input{F_Capitulo_4}
 
 % Capítulo 5
 \newpage
-\section{DESCRIÇÃO DA IMPLEMENTAÇÃO DOS ALGORITMOS EM PYTHON}
+\section{ARQUITETURA DA APLICAÇÃO}
 \input{F_Capitulo_5}
 
 % Capítulo 6
 \newpage
-\section{TESTES E VALIDAÇÕES DA APLICAÇÃO}
+\section{TESTES EXEMPLO}
 \input{F_Capitulo_6}
 
 % Capítulo 7
@@ -116,5 +115,6 @@
 
 \newpage
 \input{H_Apendices}
+\newpage
 
 \end{document}

@@ -1,353 +1,782 @@
-%Este capítulo dedica-se à apresentação dos modelos de cálculo para o dimensionamento de elementos estruturais em betão armado, nomeadamente vigas, pilares e sapatas, para a situação de projeto persistente.\\\\
+\providecommand{\permil}{\text{\textperthousand}}
 
-Este capítulo apresenta os modelos teóricos adotados para o dimensionamento dos elementos considerados: vigas à flexão simples, pilares à flexão composta reta e sapatas isoladas centradas. 
-São também descritos os procedimentos de otimização construtiva da armadura, diferenciados entre elementos lineares (vigas e pilares) e elementos bidimensionais (sapatas).
+Este capítulo apresenta a fundamentação teórica utilizada na análise e no dimensionamento de secções transversais de betão armado. Reúnem-se as propriedades dos materiais, os pressupostos de equilíbrio e de compatibilidade de deformações e as expressões que sustentam os procedimentos implementados na aplicação.\\
 
+A referência regulamentar adotada é a NP EN 1992-1-1:2010, Eurocódigo 2, Parte 1-1, relativa às regras gerais e às estruturas de edifícios \parencite{EN1992}. O âmbito deste trabalho não inclui a verificação da resistência ao fogo, o projeto de pontes ou o dimensionamento de silos e reservatórios. Ao longo do capítulo, a norma é designada por EC2-1-1. São também consideradas as correções de 2012 e as alterações de 2019.\\
 
-Os modelos foram desenvolvidos em estrita conformidade com os princípios e regras estabelecidos na EC2-1-1 \cite{EN1992,CachimBases,Appleton}. 
-O objetivo é estabelecer um procedimento analítico / numérico, claro e sequencial para cada elemento, que servirá de base para o desenvolvimento dos algoritmos computacionais, 
-apresentados no capítulo 4, e para a sua implementação, apresentada no capítulo 5.\\\\
+As disposições regulamentares são identificadas pelas respetivas cláusulas. As equações necessárias aos procedimentos resistentes são apresentadas nas secções correspondentes, sem reproduzir integralmente os quadros e as figuras da norma.\\
 
-%Assim, nas secções seguintes são apresentados os modelos para o dimensionamento de: (1) vigas retangulares sujeitas a flexão simples; 
-%(2) pilares retangulares sujeitos a flexão composta reta; (3) sapatas isoladas e centradas. Na última secção são apresentados os métodos de otimização das armaduras implementados.
+Nas secções seguintes são abordadas as bases regulamentares para o projeto, as propriedades do betão e do aço, os princípios de durabilidade e os estados limites. A exposição desenvolve depois os modelos de secções retangulares submetidas a flexão simples e a flexão composta com compressão. A determinação dos esforços pela análise global da estrutura não integra os procedimentos aqui desenvolvidos: os esforços de cálculo são considerados dados de entrada.\\
 
-\subsection{Viga retangular sujeita a flexão simples}
-O modelo visa determinar a área de armadura de tração $A_s$, necessária para uma secção retangular, de dimensões prescritas, resistir a um momento fletor de cálculo $M_{Ed}$).
+As regras apresentadas na EC2-1-1 estão de acordo com as regras  gerais indicadas na norma NP EN 1990 Eurocódigo - Bases para o projeto de estruturas (EC) \parencite{EN1990}.
 
-\subsubsection{Dados de entrada}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Bases para o projeto}
+Para satisfazer os requisitos da secção 2 do EC na EC2-1-1 é necessário aplicar em conjunto as seguintes disposições: (1) os cálculos têm de ser efetuados de acordo com os estados limites e com o método dos coeficientes parciais apresentados no EC; (2) a definição das ações segue as respetivas Partes do EC1-1; (3) as resistências, as durabilidades e as utilizações seguem a EC2-1-1. Alguns requisitos são a seguir enumerados com um pouco mais de detalhe, nomeadamente:
+ 
 \begin{enumerate}
-    \item Geometria da secção:\\\\
-    $b$ - Largura em \SI{}{mm};\\\\
-    $h$ - Altura em \SI{}{mm}.
-    \item Propriedades dos materiais:\\\\
-    $f_{ck}$ - Valor característico da tensão de rotura do betão à compressão aos 28 dias de idade em \SI{}{MPa};\\\\ 
-    $f_{yk}$ - Valor característico da tensão de cedência à tração do aço das armaduras para betão armado em \SI{}{MPa};\\\\ 
-    $c_{nom}$ - Recobrimento nominal em \SI{}{mm}.
-    \item Esforços de cálculo:\\\\
-    $M_{Ed}$ - Valor  de cálculo do momento fletor atuante em \SI{}{kNm}.
+        \item Vida útil do projeto:
+O EC serve de base a todos os outros Eurocódigos no projeto estrutural de edifícios, nomeadamente, da EN 1991 à EN 1999, introduzindo o conceito de vida útil de projeto. Citando a definição do ponto 1.5.2.8 do EC \parencite{EN1990}, é definido como "o período durante o qual se pretende que uma estrutura ou parte da mesma seja utilizada para as funções a que se destina, com a manutenção prevista mas sem necessidade de grandes reparações". Para edifícios correntes a vida útil é tipicamente de 50 anos. Este requisito influencia as escolhas relacionadas com a durabilidade.
+
+        \item Durabilidade:
+Uma estrutura é considerada duradoura quando é projetada de maneira a que a deterioração, ao longo da vida útil de projeto, não reduza o desempenho abaixo do prescrito, tendo em conta o ambiente e o nível de manutenção previsto, tendo para tal a preocupação de ter em conta os seguintes aspetos: (1) a utilização prevista; (2) os critérios de projeto; (3) o ambiente; (4) os materiais; (5) o solo; (6) o sistema estrutural; (7) a forma dos elementos e as disposições construtivas; etc. A proteção das armaduras contra a corrosão é um exemplo de durabilidade, que se obtém através de uma espessura adequada de recobrimento de betão e através do controlo da fendilhação. As condições ambientais às quais a estrutura está exposta, é outro exemplo. As condições ambientais encontram-se tipificadas e indicadas no quadro 4.1 da EC2-1-1.
+
+        \item  Qualidade:
+O EC refere que para a obtenção de uma estrutura respeitante aos requisitos e às hipóteses de cálculo, se devem implementar processos de gestão da qualidade, especialmente, definir: (1) os requisitos de fiabilidade; (2) os processos de organização; (3) os controlos, das fases de projeto, de construção, de utilização e de manutenção.
 \end{enumerate}
 
-\subsubsection{Hipóteses de cálculo}
-O cálculo da resistência baseia-se nas hipóteses enumeradas na secção 6.1(2)P da EC2-1-1 \cite{EN1992,AppletonGomes}:
-\begin{enumerate}
-    \item As secções planas antes da deformação mantêm-se planas após a deformação;
-    \item Existe aderência perfeita entre o aço para betão e o betão;
-    \item A resistência do betão à tração é ignorada;
-    \item Para as tensões normais no betão, adota-se o diagrama retangular simplificado, ver Figura \ref{fig:diagrama_betao}, cujos parâmetros são:
-    \begin{enumerate}
-        \item Altura da zona comprimida: $\lambda x$, onde $x$ é a profundidade do eixo neutro.
-        \item Tensão de compressão constante: $\eta f_{cd}$.
-    \end{enumerate}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Materiais}
+O dimensionamento de elementos em betão armado é um exercício de otimização entre dois materiais de comportamento completamente distinto: o betão e o aço para betão armado.\\
 
+Para o betão, a secção 3.1 da EC2-1-1, indica os princípios e as regras a respeito: (1) da resistência; (2) da deformação elástica; (3) da fluência e da retração; (4) da relação tensões-extensões para a análise estrutural não linear; (5) dos valores de cálculo das tensões de rotura à compressão e à tração; (6) das relações tensões-extensões para o cálculo de secções transversais; (7) da tensão de rotura à tração por flexão; e (8) indica também a relação tensões-extensões para betão cintado.\\
+
+Para o aço para betão armado, a secção 3.2 da EC2-1-1, indica os princípios e as regras a respeito: (1) das propriedades; (2) da resistência; (3) das características de ductilidade; (4) da soldadura; (5) da fadiga; e (6) das hipóteses de cálculo.\\
+
+Nas subsecções seguintes são apresentadas algumas considerações a respeito de cada um destes dois materiais.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Betão}\label{sec:Betao}
+A EC2-1-1 preconiza para a resistência do betão a definição de uma resistência característica à compressão $f_{ck}$, obtida em ensaios com provetes cilíndricos, aos 28 dias. Em ensaios com provetes cúbicos a resistência característica segue a notação $f_{ck_{cube}}$. O quadro 3.1 da EC2-1-1, apresenta as características de resistência e de deformação do betão, associadas a cada classe de resistência do betão, e.g., C25/30, C30/37, etc., onde o primeiro valor que precede a barra oblíqua e o segundo valor que sucede a barra, indicam $f_{ck}$ e $f_{ck_{cube}}$, respetivamente. A resistência média à compressão $f_{cm}$, e a resistência média à tração $f_{ctm}$, entre outras, também são listadas nesse quadro.\\
+
+O valor de cálculo da tensão de rotura à compressão $f_{cd}$, é obtido multiplicando o valor característico da tensão de rotura do betão à compressão aos 28 dias de idade $f_{ck}$, por um coeficiente que tem em conta os efeitos de longo prazo na resistência à compressão e os efeitos desfavoráveis resultantes do modo como a carga é aplicada $\alpha_{cc}$, dividido por um coeficiente parcial de segurança relativo ao betão $\gamma_C$ (quadro 2.1N da EC2-1-1).\\
+
+A resistência de tração do betão é significativamente inferior à sua resistência de compressão. Ao nível dos estados limites últimos, para o cálculo da resistência à flexão de um elemento em betão armado, normalmente, a resistência de tração é ignorada.\\
+
+No entanto, ao nível dos estados limites de serviço, a resistência de tração representa um parâmetro essencial para o controlo da fendilhação do elemento.\\
+
+Voltando aos estados limites últimos, a EC2-1-1, propõe diagramas tensões-extensões idealizados para o betão comprimido. Os mais comuns são o diagrama parábola-retângulo, figura 3.3 da EC2-1-1,  cuja função se apresenta na Equação (\ref{eq:parabolaretangulo}), e o diagrama bilinear, figura 3.4 da EC2-1-1,  cuja função se apresenta na Equação (\ref{eq:expressaobilinear}), ambos, simplificadamente representados na Figura \ref{fig:diagramaBetoes} - (a) e (b) respetivamente. Uma distribuição retangular de tensões na zona da secção comprimida do elemento em betão armado também é aceitável, figura 3.5 da EC2-1-1.\\
+
+O quadro 3.1 da EC2-1-1, indica a definição das fronteiras dos diagramas. Nas ordenadas, os valores das tensões normais, $f_{ck}$ e $f_{cd}$, e nas abcissas, os valores das extensões do betão à compressão, $\varepsilon_{c2}$ e $\varepsilon_{cu2}$ para o diagrama parábola-retângulo, $\varepsilon_{c3}$ e $\varepsilon_{cu3}$ para o diagrama bilinear. Para o diagrama retangular da figura 3.5 da EC2-1-1, os valores das extensões do betão à compressão são iguais aos do diagrama bilinear e os valores das tensões normais encontram-se definidas na cláusula 3.1.7(3) da EC2-1-1, através de um parâmetro $\eta$, i.e., $\eta f_{cd}$. A altura do diagrama retangular na zona comprimida da secção transversal apresenta uma altura $\lambda X$, sendo $\lambda$ definido nesta cláusula.\\
+
+$\varepsilon_{c2}$ e $\varepsilon_{c3}$ representam o limite para a extensão de compressão, a $0.429 h$ e $0.5 h$ de distância da fibra mais comprimida,  da secção, respetivamente, quando em toda a altura da secção não há tensões de tração.\\
+
+As extensões de encurtamento e as tensões de compressão do betão são representadas nos eixos positivos por conveniência, tanto nos diagramas da Figura \ref{fig:diagramaBetoes} como nas Equações \ref{eq:parabolaretangulo} e \ref{eq:expressaobilinear}.   
+
+\begin{equation}\label{eq:parabolaretangulo}
+    \frac{\sigma_c(\varepsilon_c)}{f_{cd}} = 
+    \begin{cases}
+        1-(1-\frac{\varepsilon_c}{\varepsilon_{c2}})^n  & \text{para }  0 \le \varepsilon_{c} < \varepsilon_{c2} \\
+        1   & \text{para } \varepsilon_{c2} \le \varepsilon_{c} \le \varepsilon_{cu2}
+    \end{cases} 
+\end{equation}
+
+\begin{equation}\label{eq:expressaobilinear}
+    \frac{\sigma_c(\varepsilon_c)}{f_{cd}} = 
+    \begin{cases}
+        \frac{1}{\varepsilon_{c3}}  \varepsilon_{c} & \text{para }  0 \le \varepsilon_{c} < \varepsilon_{c3} \\
+        1 & \text{para } \varepsilon_{c3} \le \varepsilon_{c} \le \varepsilon_{cu3}
+    \end{cases} 
+\end{equation}
+
+\begin{figure}[ht]
+    \centering
+    \diagramaBetaooutubro
+    {1}  % escala diagrama
+    {2}  % epsilon c 2
+    {3.5}% epsilon cu 2
+    {10} % fcd
+    {2}  % n
+    \caption{Diagrama de distribuição de tensões para o betão comprimido: (a) parábola-retângulo (i = 2); e (b) bilinear (i = 3)}
+    \label{fig:diagramaBetoes}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Aço para betão armado}\label{sec:AcoBetaoArmado}
+A EC2-1-1, define os princípios e as regras a aplicar no dimensionamento da armadura para o betão armado, em forma de varões, fios e redes electrossoldadas.\\ 
+
+A resistência do aço para betão é definida através do valor característico da tensão de cedência à tração do aço das armaduras para betão armado $f_{yk}$, ou do valor da tensão limite convencional de proporcionalidade a 0,2\% $f_{0.2,k}$, ambos determinados, dividindo o valor característico da força de cedência pelo valor da área nominal da secção transversal de aço. \\
+
+O valor característico da tensão de rotura à tração do aço das armaduras para betão armado $f_{tk}$, é determinado dividindo o valor característico da força máxima em tração simples pelo valor da área nominal da secção transversal de aço.\\
+
+Tal como para o betão, a EC2-1-1 apresenta também um quadro com os valores das propriedades para o aço para betão, designadamente, o quadro C.1 da EC2-1-1, onde são apresentados, e.g., os valores inferiores limites para que seja considerada uma armadura de ductilidade adequada (cláusula 3.2.4(1) da EC2-1-1), nomeadamente, através do valor de $k$, definido pela razão entre $f_{tk}$ e $f_{yk}$, e através do valor característico da extensão do aço da armadura para betão armado ou de pré-esforço na carga máxima $\varepsilon_{uk}$. O quadro NA.I. da EC2-1-1 apresenta a relação entre as designações dos tipos de armadura em Portugal e as indicadas no Anexo C da EC2-1-1, nomeadamente, no quadro C.1 da EC2-1-1, aqui simplificadamente representados pelas Tabelas \ref{tab:relacaoDesignacoesAco} e \ref{tab:propriedArmaduras}, respetivamente.\\
+
+Ainda no Anexo Nacional NA, a cláusula NA.4.3 a) da EC2-1-1 refere que, para Portugal, apenas são contempladas utilizações de armaduras nervuradas, pelo que o estudo de estruturas antigas executadas com armaduras lisas requer as devidas adaptações \parencite{providenciaricardo}.\\
+
+Para o dimensionamento das secções transversais dos elementos em betão armado, utiliza-se o diagrama tensões-extensões, idealizado e de cálculo, do aço das armaduras para betão armado (tracionado ou comprimido), figura 3.8 da EC2-1-1. Em relação ao diagrama de cálculo, este apresenta dois ramos superiores: um inclinado (com uma extensão limite, $\varepsilon_{ud}$); e um horizontal (sem necessidade de verificação do limite de extensão). Esta última configuração, simplificadamente é representada na Figura \ref{fig:diagramaAco}, cuja função se apresenta na Equação (\ref{eq:bilinear}).\\
+
+\begin{table}[h!]
+    \centering
+    \caption{Relação entre as designações dos tipos de armadura em Portugal e as indicadas na Tabela \ref{tab:propriedArmaduras}}
+    \begin{tabular}{lc}
+        \hline
+        Armaduras                             & Classe\\
+        \hline
+        A500 ER                               & A      \\
+        A400 ou A500 NR                       & B      \\
+        A400 ou A500 NR de Ductilidade Especial  & C   \\
+        \hline
+    \end{tabular}
+    \label{tab:relacaoDesignacoesAco}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{Propriedades das armaduras}
+    \begin{tabular}{lccc}
+        \hline
+        Classe& A & B & C \\
+        \hline
+        $f_{yk}$ \SI{}{(MPa)} & \multicolumn{3}{c}{400 a 600}\\
+        $k = f_{tk}/f_{yk}$  & $\ge 1.05$ & $\ge 1.08$ & $ \ge 1.15 \;\wedge < 1.35 $ \\
+        $\varepsilon_{uk}$ \SI{}{(\%)} & $\ge 2.5$ & $\ge 5.0$ & $\ge 7.5$ \\
+        $\varepsilon_{ud}$ \SI{}{(\%)} & $2.25$ & $4.5$ & $6.75$ \\
+        \hline
+    \end{tabular}
+    \label{tab:propriedArmaduras}
+\end{table}
+
+O valor de cálculo da tensão de cedência à tração do aço das armaduras para betão armado $f_{yd}$, é igual ao quociente do valor de $f_{yk}$, pelo valor do coeficiente parcial relativo ao aço das armaduras para betão armado ou de pré-esforço $\gamma_S$ (quadro 2.1N da EC2-1-1). A EC2-1-1, na cláusula 3.2.7(3) e (4), apresenta também o valor médio da massa volúmica $\rho_s$ ($7850 \text{ kg/m}^3$) e o valor do módulo de elasticidade $E_s$ (200 GPa), respetivamente.\\
+
+A cláusula 3.2.2(3)P da EC2-1-1, indica um intervalo admissível de tensões de cedência $f_{yk}$ entre \SI{400}{} e \SI{600}{MPa} para que as regras apresentadas sejam válidas.
+
+\begin{figure}[h!]
+    \centering
+    \diagramaAco 
+    {1}  % escala diagrama
+    {1}  % epsilon yd 
+    {3}  % epsilon uk
+    {10} % fyd
+    \caption{Diagrama tensões-extensões de cálculo do aço das armaduras para betão armado - tracionado ou comprimido}
+    \label{fig:diagramaAco}
+\end{figure}
+
+\begin{equation}\label{eq:bilinear}
+    \frac{\sigma_s(\varepsilon_s)}{f_{yd}} = 
+    \begin{cases}
+        \frac{1}{\varepsilon_{yd}}\varepsilon_s  & \text{para }  0 \le \varepsilon_{s} < \varepsilon_{yd} \\
+        1   & \text{para } \varepsilon_{s} \ge \varepsilon_{yd}
+    \end{cases} 
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Durabilidade e recobrimento das armaduras}
+A secção 4 da EC2-1-1, apresenta os princípios e as regras a aplicar no que diz respeito a requisitos de utilização, resistência e estabilidade, nomeadamente, durabilidade e recobrimento das armaduras. Na EC2-1-1, o quadro 4.1, apresenta as classes de exposição em função das condições ambientais, de acordo com a EN 206-1, e o quadro NA-4.3N a classificação estrutural recomendada.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Análise estrutural}
+
+A secção 5, da EC2-1-1, apresenta o objetivo de uma análise estrutural, determinar, em toda ou em parte da estrutura, a distribuição: (1) dos esforços; (2) das tensões; (3) das extensões; e (4) dos deslocamentos.\\
+
+Os modelos de comportamento utilizados na análise podem ser do tipo: (1) elástico linear (são admitidas como hipóteses: (a) secções não fendilhadas; (b) uma relação tensão-extensão linear; e (c) um valor médio para o módulo de elasticidade); (2) elástico linear com redistribuição limitada de esforços (em vigas solicitadas predominantemente à flexão e em que a relação entre vãos adjacentes esteja entre 0,5 e 2. Obviamente, a redistribuição não deve ser efetuada nos casos em que a capacidade de rotação da secção transversal não possa ser definida com rigor); (3) plástico, e.g., os modelos de escoras e tirantes (a ductilidade das secções críticas deve ser suficiente para a formação do mecanismo considerado, para tal, um método simplificado utilizado para vigas contínuas baseia-se precisamente na determinação da capacidade de rotação em vigas ao longo de um comprimento de aproximadamente 1,2 vezes a altura da secção); (4) não lineares (as características dos materiais devem representar a rigidez de uma forma realista tendo em conta as incertezas da rotura e devem utilizar-se apenas os modelos de cálculo que sejam válidos nos domínios de aplicação considerados).\\
+
+Na análise global de estruturas, a consideração das imperfeições geométricas e dos efeitos de segunda ordem obedece às condições estabelecidas na EC2-1-1. Esses efeitos não são determinados pela aplicação estudada, que realiza o cálculo resistente de secções para os esforços introduzidos pelo utilizador.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Estados limites}
+
+O dimensionamento é realizado pelo método dos coeficientes parciais. Este método verifica dois estados limites: 
+\begin{enumerate}
+    \item O Estado Limite Último - ELU: associado à segurança e ao colapso da estrutura (secção 6 da EC2-1-1);
+    \item O Estado Limite de Utilização - SLS (Serviceability Limit State): associado à funcionalidade e ao conforto das pessoas (secção 7 da EC2-1-1).
 \end{enumerate}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\textwidth]{Figuras/diagrama_tensoes_betao.png} 
-    \caption{Diagrama retangular de tensões \cite{EN1992}.}
-    \label{fig:diagrama_betao}
-\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Estados limites últimos}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\textwidth]{Figuras/diagrama_aco.png} 
-    \caption{Diagramas tensões-extensões, idealizado e de cálculo, do aço das armaduras para betão armado (tracionado ou comprimido) \cite{EN1992}.}
-    \label{fig:diagrama_aco}
-\end{figure}
+Em relação à verificação dos ELU, a secção 6 da EC2-1-1, apresenta as verificações à resistência dos elementos em betão armado para os diversos tipos de esforços e tipos de elementos (sem e com descontinuidades), nomeadamente, esforço de flexão simples e de flexão composta, esforço transverso, esforço de torção, esforço de punçoamento, projeto como modelo de escoras e tirantes, ancoragens e sobreposições, áreas sujeitas a forças concentradas, e fadiga.\\
 
-\subsubsection{Procedimento de dimensionamento}
-Enumeram-se a seguir os passos para efetuar o dimensionamento de elementos em betão armado, nomeadamente, os parâmetros dos materiais, a altura útil da secção, o momento fletor reduzido, a verificação de ductilidade, o cálculo da armadura, e as verificações finais.
+O trabalho aqui apresentado, como já referido anteriormente, concentra-se no estudo de secções em betão armado sujeitas a esforço de flexão simples e de flexão composta com compressão, pelo que, apenas estes são aqui tratados.\\
 
-\subsubsubsection{Definir as tensões limite para os materiais}
-Calcular a tensão de cálculo do betão, através da seguinte expressão,
-\begin{equation}
-    f_{cd} = \alpha_{cc} f_{ck} / \gamma_{c}
-\end{equation}
-com  $\alpha_{cc}=1.0$ e $\gamma_{c}=1.5$.\\\\
-Calcular a tensão de cedência do aço, com a expressão,
-\begin{equation}
-    f_{yd} = f_{yk} / \gamma_{s}
-\end{equation}
-com  $\gamma_{s}=1.15$.\\
+As combinações de ações são para situações persistentes ou transitórias, designadas simplesmente, de combinações fundamentais. Assim, em relação aos esforços de flexão e de flexão composta, a EC2-1-1, enuncia algumas hipóteses para a verificação da sua resistência, nomeadamente, as secções mantêm-se planas após a deformação, a extensão nas armaduras aderentes em tração ou em compressão é a mesma da do betão que as envolve, a resistência do betão à tração é ignorada, as tensões no betão comprimido são obtidas do diagrama tensões-extensões de cálculo, ver a subsecção \ref{sec:Betao}, e as tensões nas armaduras para betão armado são obtidas dos diagramas de cálculo, referidos anteriormente na subsecção \ref{sec:AcoBetaoArmado}, com os dois ramos e simplificadamente na figura \ref{fig:diagramaAco}. Para a verificação ao esforço transverso, a EC2-1-1, considera duas situações, i.e., elementos para os quais não é, e é, requerida armadura de esforço transverso. A verificação ao esforço transverso não integra o âmbito desta dissertação, podendo ser considerada em trabalhos futuros.
 
-\subsubsubsection{Altura útil da secção - $d$}
-Assumindo uma estimativa inicial para os diâmetros da armadura, calcular,
-\begin{equation}
-    d = h - c_{nom} - \phi_{estribo} - \frac{\phi_{long}}{2}
-\end{equation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Estados limites de utilização}
 
-\subsubsubsection{Momento fletor reduzido - $\mu$}
-O momento fletor reduzido caracteriza a solicitação da secção,
-\begin{equation}
-    \mu = \frac{M_{Ed}}{b \cdot d^{2} \cdot f_{cd}}
-\end{equation}
+Para a verificação dos SLS e tendo presente as combinações quase-permanentes, a EC2-1-1 enumera três grandes categorias de verificações, designadamente: (1) a limitação das tensões; (2) o controlo da fendilhação, i.e., a limitação da abertura de fendas, através de armaduras mínimas e de regras de espaçamento entre os varões; e (3) o controlo das deformações, i.e., a verificação de que as flechas não excedem os limites admissíveis, definidos no quadro 7.4N da EC2-1-1. As verificações dos estados limites de utilização não integram os procedimentos implementados, podendo ser consideradas em trabalhos futuros.
 
-\subsubsubsection{Verificação da ductilidade}
-Para evitar armadura de compressão, verificar se $\mu \le \mu_{lim}$. Considerando o limite,
-\begin{equation}
-    \frac{x}{d} \le 0.45
-\end{equation}
-para garantir a ductilidade,
-\begin{equation}
-    \mu_{lim} = 0.8 \cdot 0.45 \cdot (1 - 0.5 \cdot 0.8 \cdot 0.45) \approx 0.295.
-\end{equation}
-Se $\mu > \mu_{lim}$, a secção deve ser redimensionada.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Modelos de cálculo}
+A EC2-1-1, como já referido anteriormente, nas subsecções \ref{sec:Betao} e \ref{sec:AcoBetaoArmado}, fornece um conjunto de modelos teóricos simplificados que permitem analisar o comportamento do betão armado por ELU. Os modelos, são baseados nos princípios da mecânica e na verificação experimental, e representam as bases para o dimensionamento. \\
 
-\subsubsubsection{Cálculo da área total das armaduras - $A_s$}
-Calcular a profundidade reduzida do eixo neutro $\xi$ e o braço do binário $z$,
+As secções seguintes conservam a formulação do modelo parábola-retângulo como referência teórica e desenvolvem o bloco retangular equivalente adotado no equilíbrio resistente da aplicação. Neste último caso, as extensões de referência são as do modelo bilinear, \(\varepsilon_{c3}\) e \(\varepsilon_{cu3}\). O estudo mantém como base a bibliografia da especialidade \parencite{diasdasilva, providenciaricardo, fibmodel, renewalther, JulioAppleton, REBAP, Mosley}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Modelo de cálculo para secções retangulares de betão armado por ELU - Flexão simples}
+Tendo presente as distribuições de extensões admissíveis no estado limite último, apresentadas na figura 6.1 da EC2-1-1, o diagrama parábola-retângulo para o betão comprimido, representado na Figura \ref{fig:diagramaBetoes}, e o  diagrama de tensões-extensões de cálculo do aço das armaduras para betão armado (tracionado ou comprimido), com o segundo troço horizontal, i.e., sem necessidade de verificação do limite da extensão, $\varepsilon_{uk}$, ver as Tabelas \ref{tab:relacaoDesignacoesAco} e \ref{tab:propriedArmaduras}, a rotura convencional de secções retangulares  em betão armado, sujeitas a flexão simples, pode ocorrer em quatro distintas situações, ver as Equações (\ref{eq:roturaAco}) e (\ref{eq:roturaBetao}). Considerando-se apenas as classes de resistência do betão $f_{ck}$, entre \SI{12}{} e \SI{50}{MPa}, e.g., $\varepsilon_{c2}$ é igual a 2\text{\textperthousand} e $\varepsilon_{cu2}$ é igual a 3.5 \text{\textperthousand}, para todas elas. Para $\varepsilon_{ud}$ ver a Tabela \ref{tab:propriedArmaduras}.
+
 \begin{equation}
-    \xi = \frac{1 - \sqrt{1 - 2\mu}}{\lambda},
-\end{equation}
-\begin{equation}
-    z = d \cdot (1 - 0.5 \cdot \lambda \cdot \xi).
-\end{equation}
-A área de armadura necessária é,
-\begin{equation}
-    A_s = \frac{M_{Ed}}{z \cdot f_{yd}}
+\text{Rotura pelo aço} \quad
+    \begin{array}{l}
+        \left\{
+            \begin{array}{l}
+                \varepsilon_s = \varepsilon_{ud} \\%\text{\textperthousand} 
+                \varepsilon_c \le \varepsilon_{c2}
+            \end{array}
+        \right.
+        \\\\
+        \left\{
+            \begin{array}{l}
+                \varepsilon_s  = \varepsilon_{ud} \\%\text{ \textperthousand } 
+                \varepsilon_{c2}  \le \varepsilon_c \le \varepsilon_{cu2} 
+            \end{array}
+        \right.
+    \end{array}
+    \label{eq:roturaAco}
 \end{equation}
 
-\subsubsubsection{Verificações finais}
-Garantir que,
 \begin{equation}
-    A_{s} \ge A_{s,min}
+\text{Rotura pelo betão} \quad
+    \begin{array}{l}
+        \left\{
+        \begin{array}{l}
+            \varepsilon_s \le \varepsilon_{yd} \\
+            \varepsilon_c = \varepsilon_{cu2}  
+        \end{array}
+        \right.
+        \\\\
+        \left\{
+            \begin{array}{l}
+                \varepsilon_s > \varepsilon_{yd}  \\
+                \varepsilon_c = \varepsilon_{cu2} 
+            \end{array}
+        \right.
+    \end{array}
+    \label{eq:roturaBetao}
+\end{equation}
+
+As situações acima descrevem condições de rotura convencionais do modelo teórico parábola-retângulo. As duas primeiras podem ocorrer quando a percentagem de armadura é muito baixa, i.e., $\varepsilon_s$ é igual a $\varepsilon_{ud}$ (distribuição de extensões admissíveis, no ELU, representada na figura 6.1 da EC2-1-1) e a extensão no betão é inferior a $\varepsilon_{c2}$ ou $\varepsilon_{cu2}$. Estas duas situações não são formuladas, estabelece-se sempre a situação de rotura pelo betão.\\
+
+A terceira situação ocorre quando a percentagem de armadura é muito alta. A rotura no betão ocorre enquanto o aço se encontra em fase elástica,  configurando uma rotura frágil. A extensão no aço é inferior igual à extensão de início de cedência. \\
+
+A quarta e última situação, explora a capacidade máxima do aço. No entanto, o facto de se permitirem extensões significativas por cedência das armaduras, deve ser garantida a sua capacidade resistente. Este fenómeno deve ser assegurado limitando o quociente $X/d$, onde $X$ e $d$ são as distâncias da fibra mais comprimida ao eixo neutro e ao centro de gravidade da armadura à tração, respetivamente.\\
+
+Apresenta-se a seguir o método geral (com diagrama convencionado do tipo parábola-retângulo) correspondente à última situação, i.e., $\varepsilon_c = \varepsilon_{cu2}$ e $\varepsilon_s > \varepsilon_{yd}$, ver $\varepsilon_s = \varepsilon_{ud}$, i.e., ramo horizontal da Figura \ref{fig:diagramaAco} limitado. Na construção das tabelas e ábacos da referência \parencite{helenabarros} e \parencite{BARROS2013600}, e.g.,  o limite considerado é de $25 \; \permil$. Os limites de $\varepsilon_{ud}$ para as classes de resistência do aço A, B e C são $22.5 \; \permil$, $45 \; \permil$ e $67.5 \; \permil$, respetivamente. No entanto, este limite não apresenta significado prático uma vez que a rotura da  secção dá-se pelo betão.\\
+
+Na área comprimida da secção transversal, definida por $X \cdot b$, a distribuição de tensões normais de compressão apresenta uma zona: (1) parabólica, que corresponde às extensões de \SI{2}{} a \SI{0}{\permil} cuja altura através da regra de Três Simples, $\frac{3.5}{X} = \frac{2}{x_1}$, é igual a $x_1 = \frac{4}{7}X$ e mobiliza uma força de compressão de $F_{c,parab} = \frac{2}{3} \cdot f_{cd} \cdot x_1 \cdot b$, aplicada a $\frac{5}{8} \cdot \frac{4}{7}X = \frac{5}{14} X$ do eixo neutro; e (2) retangular, que corresponde às extensões de \SI{3.5}{} a \SI{2}{\permil} cuja altura é igual a $x_2=X-x_1 = \frac{3}{7} X $ e mobiliza uma força de compressão de $F_{c,retan} = f_{cd} \cdot x_2 \cdot b$, aplicada a $\frac{4}{7}X+\frac{1}{2}\cdot\frac{3}{7}X = \frac{11}{14}X$ do eixo neutro.  A área da armadura mobiliza uma força de tração de $F_s = f_{yd} \cdot A_s$, aplicada a $d-X$ do eixo neutro. Estabelecendo uma equação de equilíbrio em $x$, vem, \\
+\begin{equation}\label{eq:XAs}
+    \sum_{}^{} F_x = 0 \Leftrightarrow F_s - F_{c,parab} - F_{c,retan} = 0 \Leftrightarrow X = \overbrace{\frac{21}{17}}^{1.235} \frac{A_s}{b} \frac{f_{yd}}{f_{cd}} 
+\end{equation}
+
+ou dividindo ambos os membros por $d$,
+
+\begin{equation}\label{eq:X}
+    \frac{X}{d} = 1.235 \rho \frac{f_{yd}}{f_{cd}} 
+\end{equation}
+
+com $\rho = \frac{A_s}{d \cdot b}$.\\
+
+Este resultado mostra que para uma dada relação $f_{yd}/f_{cd}$, existe uma proporcionalidade entre $X/d$ e $\rho$.\\
+
+A Equação (\ref{eq:XAs}) também poderia ter sido resolvida em ordem a $A_s$. i.e.,  
+
+\begin{equation}\label{eq:emOrdemAs}
+    A_s =  \overbrace{\frac{17}{21}}^{0,81}\frac{f_{cd}}{f_{yd}} X b
+\end{equation}
+
+Com a regra de Três Simples $\frac{3.5}{X} = \frac{\varepsilon_s}{d-X}$ resolvida em ordem a $\varepsilon_s$, é obtida a extensão no aço,
+\begin{equation}\label{eq:epsS}
+    \varepsilon_s = 3.5 \frac{d-X}{X}
+\end{equation}
+
+Na Equação (\ref{eq:epsS}), as extensões são expressas em permil. Na correspondente forma adimensional, a expressão escreve-se $\varepsilon_s=0{,}0035(d-X)/X$. A cedência ocorre quando $\varepsilon_s\geq\varepsilon_{yd}=f_{yd}/E_s$, o que corresponde aproximadamente a $1{,}74\;\permil$ para o aço A400 e a $2{,}17\;\permil$ para o aço A500. A verificação de um eventual limite de extensão do aço depende do ramo constitutivo adotado.\\
+
+O mesmo indicador, de início de cedência, com $\varepsilon_s = \varepsilon_{yd}$ e fixando a fronteira por $\frac{3.5}{X} = \frac{3.5+\varepsilon_{yd}}{d}$, para os aços A400 e A500, é dado por, $\frac{X}{d}= 0.668$ e $\frac{X}{d} = 0.617$, respetivamente, i.e., valores inferiores, de 0.668 ou de  0.617, indicam que o aço está em plena cedência.\\
+
+A cláusula 5.6.3(2) da EC2-1-1 estabelece um limite para a profundidade relativa do eixo neutro nas regiões em que se admitem rótulas plásticas. Embora essa condição não constitua uma imposição geral para todas as secções dimensionadas por análise elástica, o procedimento implementado neste trabalho adota os valores aí indicados como limite conservativo de dimensionamento e como critério de passagem ao ramo com armadura de compressão: 
+\begin{equation}\label{eq:ductilidade}
+    \frac{X}{d} \le  
+    \left\{
+        \begin{array}{l}
+            0.45 \Leftarrow \text{ classe } \le C50/60\\
+            0.35 \Leftarrow  \text{ classe } \ge C55/67
+        \end{array}
+    \right.
+\end{equation}
+
+A cedência da armadura tracionada mostra que a tensão de cálculo do aço foi mobilizada, mas não dispensa a verificação da posição relativa do eixo neutro. A condição de ductilidade expressa na Equação (\ref{eq:ductilidade}) deve, por isso, ser apreciada separadamente.\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsubsection{Secção simplesmente armada - Momento resistente}\label{sec:SSA_MR}
+
+Através: (1) da área da armadura inferior; (2) das dimensões da secção em betão armado, nomeadamente, a largura $b$ e a altura $h$; (3) do posicionamento da armadura, i.e., a altura útil; (4) das tensões de dimensionamento do aço $f_{yd}$ e do betão $f_{cd}$, \underline{o momento resistente} $M_{Rd}$, pode ser obtido estabelecendo uma equação de equilíbrio em torno do eixo neutro, 
+
+\begin{equation}\label{eq:equilibrioMomentos}
+ \begin{aligned}
+            	&\sum_{}^{} M_{} = 0  \Leftrightarrow\\
+            	& M_{Rd} = F_{c,parab} \cdot \frac{5}{14} X + F_{c,retan} \cdot \frac{11}{14} X + F_s \cdot (d-X)  \Leftrightarrow\\
+		& M_{Rd} = \frac{2}{3}f_{cd}\frac{4}{7}X b \cdot \frac{5}{14} X + f_{cd} \frac{3}{7} X b \cdot \frac{11}{14} X + f_{yd} A_s \cdot (d-X)
+        \end{aligned}
+\end{equation}
+
+e simplificando,
+
+\begin{equation}\label{eq:momenResit1}
+    M_{Rd} = \overbrace{\frac{139}{294}}^{0.473} \cdot f_{cd} \cdot b \cdot X^2 + f_{yd} \cdot A_s \cdot (d-X)
+\end{equation}
+
+e ainda, substituindo $X$ da Equação (\ref{eq:XAs}) na anterior, $M_{Rd}$ vem em função de $A_s$,
+\begin{equation}\label{eq:momenResit1As}
+    M_{Rd} = f_{yd} \cdot A_s \cdot d - \overbrace{\frac{297}{578}}^{0.514} \frac{A_s^2}{b} \frac{f_{yd}^2}{f_{cd}} 
+\end{equation}
+
+ou substituindo $A_s$ da Equação (\ref{eq:emOrdemAs}), na mesma anterior, a  (\ref{eq:momenResit1}), obtém-se  $M_{Rd}$ em função de $X$,
+
+\begin{equation}\label{eq:momenResit1Xed}
+   \begin{aligned}
+            	& M_{Rd} = f_{cd} \cdot \overbrace{\frac{17}{21}}^{0.81} \cdot X \cdot b \cdot (d-\overbrace{\frac{99}{238}}^{0.416}X)   \Leftrightarrow\\
+            	&  M_{Rd} = 0.81 \cdot f_{cd} \cdot X \cdot b \cdot (d - 0.416 X) 
+\end{aligned}
+\end{equation}
+
+ 
+que é a mesma equação que seria possível de se obter estabelecendo diretamente a equação de momentos com $F_c =\chi_1 \cdot f_{cd}\cdot X \cdot b$ e $z = d - \chi_2 X$,
+\begin{equation}\label{eq:momenResit1coef1}
+    M_{Rd} = F_c \cdot z =   \chi_1 \cdot f_{cd}  \cdot X \cdot b \cdot (d - \chi_2 X)
+\end{equation}
+
+onde $\chi_1$ e $\chi_2$ são coeficientes que permitem dispensar a resolução, via integração, da área e do centro de gravidade da parábola, respetivamente, que para $\varepsilon \ge  2 \; \permil$, são dados por,
+\begin{equation}
+    \chi_1 = \frac{3\varepsilon-2}{3\varepsilon}
 \end{equation}
 e
 \begin{equation}
-    A_{s} \le 0.04 A_c
+    \chi_2 = \frac{\varepsilon(3\varepsilon-4)+2}{2\varepsilon(3\varepsilon-2)}
+\end{equation}
+e substituindo $\varepsilon$ por $\varepsilon_{cu2}$ ($ = 3.5 \; \permil $), vem $\chi_1 = 0.81$ e $\chi_2 = 0.416$, i.e., a mesma Equação (\ref{eq:momenResit1Xed}),
+\begin{equation}\label{eq:momenResit1coef2}
+    M_{Rd} = 0.81 \cdot f_{cd}  \cdot X \cdot b \cdot (d - 0.416 X)
 \end{equation}
 
-\subsection{Pilar retangular sujeito a flexão composta reta}
-Este modelo destina-se ao dimensionamento de pilares de secção retangular sujeitos a um esforço axial de compressão $N_{Ed}$, e a um momento fletor de cálculo $M_{Ed}$, segundo uma direção principal. O modelo integra a verificação de esbelteza e o cálculo dos efeitos de segunda ordem.
+Quando $X/d$ ultrapassa o limite associado ao início da cedência do aço, deixa de ser válida a substituição $\sigma_s=f_{yd}$ usada na Equação (\ref{eq:momenResit1As}). A Equação (\ref{eq:momenResit1coef2}), expressa em função de $X$, mantém a forma resistente do modelo parábola-retângulo, desde que $X$ seja determinado com a tensão efetivamente mobilizada na armadura e com o equilíbrio das forças internas.\\
 
-\subsubsection{Dados de Entrada}
+Para valores de $\sigma_s$ inferiores a $f_{yd}$, primeiro, deverá ser determinada a profundidade do eixo neutro $X$, iterativamente ou resolvendo em ordem a $X$ a igualdade entre $F_c$ e $F_s$, com 
+\begin{equation}
+    F_c = F_{c,parab} + F_{c,retan}
+\end{equation}
+e
+\begin{equation}\label{eq:Fsinferiorfyd}
+    F_s = \underbrace{E_s \overbrace{\varepsilon_{cu2} \frac{d-X}{X} }^{\varepsilon_s} }_{\sigma_s} A_s
+\end{equation}
+
+Sabendo $X$, o valor do momento resistente pode ser determinado. Mais adiante é abordado este tema novamente. \\ 
+
+No entanto, o modelo mais utilizado na prática é o diagrama retangular simplificado, apresentado na cláusula 3.1.7 (3) da EC2-1-1, aqui designado de método simplificado. O modelo substitui a distribuição parábola-retângulo, mais real, das tensões no betão comprimido por uma distribuição de tensões retangular equivalente, figura 3.5 da EC2-1-1. Para as classes de resistência do betão entre \SI{12}{} e \SI{50}{MPa}, aqui estudadas, $\lambda = 0.8$ e $\eta = 1$.\\
+
+Na área comprimida da secção transversal definida por $X \cdot b$, a distribuição de tensões normais de compressão apresenta apenas uma zona retangular que corresponde às extensões de $3.5$ a $0.7 \; \permil$ cuja altura é igual a $0.8X$ e mobiliza uma força de compressão de $F_c = f_{cd} \cdot 0.8X \cdot b$, aplicada a $0.6X$ do eixo neutro. A área da armadura, a força  de tração e o seu ponto de aplicação são iguais ao modelo parábola-retângulo. Estabelecendo novamente uma equação de equilíbrio em $x$, vem
+
+\begin{equation}\label{eq:XR}
+    \sum_{}^{} F_x = 0 \Leftrightarrow F_s - F_{c} = 0 \Leftrightarrow X = \overbrace{\frac{1}{0.8}}^{1.25} \frac{A_s}{b} \frac{f_{yd}}{f_{cd}} 
+\end{equation}
+
+A compatibilidade de deformações mantém a forma geométrica da Equação (\ref{eq:epsS}); no modelo retangular adotado para o cálculo resistente, utiliza-se $\varepsilon_{cu3}$ como extensão última do betão. Para as classes de betão aqui consideradas, $\varepsilon_{cu2}$ e $\varepsilon_{cu3}$ têm o mesmo valor numérico, embora pertençam a modelos constitutivos distintos.\\
+
+À semelhança da formulação da Equação (\ref{eq:momenResit1}), \underline{o momento resistente} é dado por,
+
+\begin{equation}\label{eq:equilibrioMomentosDistriRetangular}
+ \begin{aligned}
+            	&\sum_{}^{} M_{} = 0  \Leftrightarrow\\
+            	& M_{Rd} = F_{c} \cdot 0.6 X + F_s \cdot (d-X)  \Leftrightarrow\\
+		& M_{Rd} = f_{cd}  0.8  X  b \cdot 0.6 X + f_{yd} A_s \cdot (d - X)
+        \end{aligned}
+\end{equation}
+
+e simplificando
+
+\begin{equation}\label{eq:momenResit2}
+    M_{Rd} = 0.48 \cdot f_{cd} \cdot b \cdot X^2 + f_{yd} \cdot A_s \cdot (d-X)
+\end{equation}
+
+e ainda, substituindo $X$ da Equação (\ref{eq:XR}) na anterior, $M_{Rd}$ vem dado em função de $A_s$,
+\begin{equation}\label{eq:momenResit2As}
+    M_{Rd} = f_{yd} \cdot A_s \cdot d - \overbrace{\frac{1}{2}}^{0.5} \frac{A_s^2}{b} \frac{f_{yd}^2}{f_{cd}} 
+\end{equation}
+
+e considerando a Equação (\ref{eq:XR}) resolvida em ordem a $A_s$, 
+
+\begin{equation}\label{eq:AsRetangular}
+    A_s = 0.8 X b \frac{f_{cd}}{f_{yd}} 
+\end{equation}
+
+pode-se substituir $A_s$ em (\ref{eq:momenResit2}), obtém-se a mesma equação que seria possível de se obter estabelecendo diretamente a equação de momentos através de $z = d - 0.4 X$,
+
+\begin{equation}\label{eq:equiMomDistriRetangFuncaoDeX}
+ \begin{aligned}
+            	& M_{Rd} = 0.48 f_{cd} b X^2 + f_{yd} (0.8 X b \frac{f_{cd}}{f_{yd}} )  (d-X)\Leftrightarrow\\
+		& M_{Rd} =  f_{cd} b X^2 (0.48 - 0.8) + 0.8 X b d f_{cd}\Leftrightarrow\\
+		& M_{Rd} =  -0.32 f_{cd} b X^2 + 0.8 X b d f_{cd}
+        \end{aligned}
+\end{equation}
+
+e fatorizando através do termo $f_{cd} 0.8 X b$, vem
+
+\begin{equation}\label{eq:momenResit3}
+    M_{Rd} = f_{cd} \cdot 0.8X \cdot b \cdot (d-0.4X)
+\end{equation}
+
+
+A diferença entre a Equação (\ref{eq:momenResit1As}) (diagrama parábola-retângulo) e a Equação (\ref{eq:momenResit2As}) (diagrama retângulo) é o fator $0.514$ e $0.5$, respetivamente, no segundo termo, que sofre uma diminuição. A simplificação de diagrama parábola-retângulo para diagrama retângulo, resulta assim num momento resistente superior.\\
+
+
+Quando $X/d$ excede o limite de cedência correspondente à classe de aço considerada, deixa de ser adequada a Equação (\ref{eq:momenResit2As}), por pressupor $\sigma_s=f_{yd}$. A Equação (\ref{eq:momenResit3}) conserva a validade para o bloco retangular equivalente: é necessário, porém, determinar $X$ pelo equilíbrio com a tensão elástica do aço, como se mostra a seguir. 
+
+Para valores de $\sigma_s$ inferiores a $f_{yd}$, primeiro, deverá ser determinada a profundidade do eixo neutro $X$, iterativamente ou resolvendo em ordem a $X$ a igualdade entre $F_c$, já definida anteriormente, e $F_s$, definida em (\ref{eq:Fsinferiorfyd}), i.e.,
+
+\begin{equation}\label{eq:FcIgualFsFormulacaoRetangulo}
+ \begin{aligned}
+            	& F_c = f_{cd} 0.8 X b = E_s \varepsilon_{cu3} \frac{d-X}{X} A_s = F_s\Leftrightarrow\\
+		& 0.8 b f_{cd} X^2 + E_s  \varepsilon_{cu3}  A_s X - E_s  \varepsilon_{cu3}  d A_s = 0
+        \end{aligned}
+\end{equation}
+
+vindo 
+
+\begin{equation}\label{eq:igualdadeFcFs}
+    0.8 b f_{cd} X^2  +  \zeta X - \zeta d = 0
+\end{equation}
+
+cuja solução é: 
+
+\begin{equation}\label{eq:solX}
+    X = \frac{-\zeta \pm \sqrt{\zeta^2 + 3.2 b f_{cd} \zeta d}}{1.6 b f_{cd}}
+\end{equation}
+com $\zeta = E_s A_s \cdot \varepsilon_{cu3}$.\\
+
+Como $z = d - 0.4 X$, o momento resistente é dado por,
+\begin{equation}\label{eq:MRdqdoXmaiorPorFc}
+    M_{Rd} = F_c \cdot z =  f_{cd} 0.8 X b \cdot (d - 0.4 X)
+\end{equation}
+ou
+\begin{equation}\label{eq:MRdqdoXmaiorPorFs}
+    M_{Rd} = F_s \cdot z = E_s \varepsilon_{cu3} \frac{d-X}{X} A_s \cdot (d - 0.4 X)
+\end{equation}\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsubsection{Secção simplesmente armada - Dimensionamento}\label{sec:SSA_D}
+Com: (1) as dimensões da secção em betão armado, nomeadamente, a largura $b$ e a altura $h$; (2) a altura útil $d$; (3) o momento de dimensionamento, $M_{Ed}$; e (4) as tensões de dimensionamento do aço $f_{yd}$ e do betão $f_{cd}$, é possível realizar um \underline{dimensionamento} considerando as Equações (\ref{eq:momenResit1As}) ou (\ref{eq:momenResit2As}), mas resolvidas em ordem a $A_s$, i.e.,
+
+\begin{equation}\label{eq:resolvidasOrdemAs}
+ \begin{aligned}
+            	& M_{Ed} - f_{yd} A_s d + \psi \frac{A_s^2}{b} \frac{f_{yd}^2}{f_{cd}} = 0 \Leftrightarrow\\
+		&  \psi f_{yd}^2 A_s^2 - b d f_{cd} f_{yd} A_s + b f_{cd} M_{Ed}= 0 \Leftrightarrow\\
+		& A_s = \frac{b d f_{cd} f_{yd} \pm \sqrt{(b d f_{cd} f_{yd})^2 - 4 \psi f_{yd}^2 b f_{cd} M_{Ed}} } {2 \psi f_{yd}^2}
+        \end{aligned}
+\end{equation}
+
+vindo,
+
+\begin{equation}\label{eq:resolventeAs}
+    A_s = \frac{f_{yd} d \pm \sqrt{(f_{yd} d)^2 - 4 \psi M_{Ed} f_{yd}^2  /(b f_{cd})}}{2 \psi f_{yd}^2  /(b f_{cd})}
+\end{equation}
+
+com $\psi$  dado por 0.514 ou 0.5 consoante se trate da formulação parábola-retângulo ou retângulo. A Equação (\ref{eq:resolventeAs}) é válida se $\varepsilon_s \ge \varepsilon_{yd}$ e se o discriminante é superior ou igual a zero. Resolvendo a inequação do discriminante, obtém-se,
+
+\begin{equation}\label{eq:discriminante}
+\begin{aligned}
+    	&(f_{yd} d)^2 \ge \frac{4 \psi M_{Ed} f_{yd}^2}{b f_{cd}} \Leftrightarrow\\
+	&\frac{1}{4 \psi} \ge \frac{M_{Ed}}{b d^2 f_{cd}} = \mu
+\end{aligned}
+\end{equation}
+
+sendo $\mu$ o valor reduzido do momento fletor.  Assim, $\mu$ deverá ser menor que 0,486 ou 0,5 consoante se trate de uma formulação parábola-retângulo ou uma formulação retângulo, para a equação ter solução.\\
+
+A área de aço, dada pela Equação (\ref{eq:resolventeAs}), deverá pertencer ao intervalo,
+\begin{equation}
+    A_s \in [A_{s,min}, \; A_{s,max}]
+\end{equation}
+com,
+\begin{equation}\label{eq:as_min}
+    A_{s,min}  = \frac{26}{100}  b_t \cdot d \cdot max\left\{\frac{f_{ctm}}{f_{yk}}; \; \frac{1}{200} \right\}
+\end{equation}
+e,
+\begin{equation}\label{eq:as_max}
+    A_{s,max}  = \frac{4}{100} A_c
+\end{equation}
+
+Idem para outras formulações de cálculo de áreas de aço apresentadas em subsecções seguintes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsubsection{Secção duplamente armada - Dimensionamento}\label{sec:SDA_D}
+Quando a solução simplesmente armada ultrapassa o limite de ductilidade da Equação (\ref{eq:ductilidade}), o dimensionamento pode recorrer à armadura de compressão. Para as classes até C50/60, o eixo neutro é então limitado a $X_{lim}=0{,}45d$, segundo o procedimento adotado.\\
+
+Apresenta-se a seguir o dimensionamento de uma secção em betão armado, duplamente armada, dadas: (1) as dimensões da secção em betão armado, nomeadamente, a largura $b$ e a altura $h$; (2) o posicionamento das armaduras, nomeadamente, a altura útil da armadura inferior $d$ e a altura útil da armadura superior  \underline{$a$} (distância da fibra mais comprimida ao centro de gravidade da armadura de compressão); (3) as tensões de dimensionamento do aço $f_{yd}$ e do betão $f_{cd}$; e (4) o momento de dimensionamento, $M_{Ed}$.\\
+
+Continuando com a formulação de diagrama de distribuição de tensões normais de compressão retangular, pode-se determinar o valor do momento para este estado, onde $X = 0.45d$ ou $X = 0.35d$, notado daqui em diante pelo índice lim. Assim, considerando as classes de betão até $C50/60$, i.e., o primeiro ramo da Inequação (\ref{eq:ductilidade}), e ainda atendendo a que $z_{lim} = d - 0.4 X = (1 - 0.4 \cdot 0.45)d = 0.82d$, o valor do momento limite, correspondente a este estado, vem dado por,
+\begin{equation}\label{eq:MLimite}
+    M_{lim} = f_{cd} 0.8 X b \cdot z_{lim} = f_{cd} 0.8 \cdot 0.45 d \cdot b \cdot 0.82 d = 0.2952 f_{cd} b d^2
+\end{equation}
+
+Este estado de deformação, profundidade do eixo neutro a $0.45d$, corresponde a uma extensão na armadura $\varepsilon_{s}$, de $4.28 \permil$ ($\frac{0.45d}{3.5} = \frac{d}{3.5+\varepsilon_s}$).\\
+
+Assim quando $M_{Ed} > M_{lim}$ é necessário evitar a rotura frágil adicionando armadura de compressão.\\
+
+Para tal, é necessário adicionar uma força de compressão a ser mobilizada pela armadura de compressão. As forças de tração $F_s$ e de compressão $F_c$ seguem a definição da Equação (\ref{eq:XR}), aqui $F_s$ é notada por $F_{st}$ com $A_s \equiv A_{st}$ e a força de compressão na armadura é $F_{sc} = A_{sc} f_{yd}$. Portanto a formulação que se segue prescreve o valor da tensão normal na armadura (inferior e superior) igual à tensão de cedência $f_{yd}$.\\
+
+\underline{Para o dimensionamento}, estabelece-se uma equação para o equilíbrio de forças em $x$ e outra para o equilíbrio de momentos em torno do eixo neutro,
+
+\begin{equation}\label{eq:AsNegativoSistema}
+     \left\{
+        \begin{array}{l}
+            F_{st} - F_{sc} - F_c = 0\\
+            M_{Ed} = F_{st} (d-X) + F_{sc} (X-a) + F_c (0.6 X) 
+        \end{array}
+    \right.
+\end{equation}
+Resolvendo o sistema anterior em ordem a $A_{st}$ e $A_{sc}$, com a primeira igualdade, tem-se $A_{st}$,
+
+\begin{equation}\label{eq:primeiraEquaArmaCompr}
+\begin{aligned}
+    	& f_{yd} A_{st} - f_{yd} A_{sc}  -  f_{cd} 0.8 X b = 0 \Leftrightarrow\\
+	&A_{st} = 0.8Xb\frac{f_{cd}}{f_{yd}} + A_{sc}
+\end{aligned}
+\end{equation}
+
+e através da segunda igualdade obtém-se $A_{sc}$,
+
+\begin{equation}\label{eq:segundaEquaArmaCompr}
+\begin{aligned}
+    	& M_{Ed} = f_{yd} A_{st} (d-X) + f_{yd} A_{sc} (X-a) + f_{cd} 0.8 X b \cdot0.6X\Leftrightarrow\\
+	&M_{Ed} = f_{yd} (0.8Xb\frac{f_{cd}}{f_{yd}} + A_{sc}) (d-X) +\\
+	&\;\;\;\;\;\;\;\;\;\;\;\;f_{yd} A_{sc} (X-a) + f_{cd} 0.8 X b \cdot0.6X\Leftrightarrow\\
+	&M_{Ed} = f_{yd} A_{sc}((d-X) + (X-a)) + 0.8 X b f_{cd} ((d-X) + 0.6X)
+\end{aligned}
+\end{equation}
+
+e isolando $A_{sc}$ com $X = 0.45d$ vem,
+
+\begin{equation}\label{eq:AsNegativoAreasAsc}
+    A_{sc} = \frac{M_{Ed} - 0.8 X b  ( d - 0.4 X ) f_{cd}}{(d-a)f_{yd}} = \frac{M_{Ed} - M_{lim}}{(d-a) f_{yd}}
+\end{equation}
+
+e reescrevendo $A_{st}$,
+
+\begin{equation}\label{eq:AsNegativoAreasAst}
+    A_{st} = 0.8Xb\frac{f_{cd}}{f_{yd}} + A_{sc} = \frac{M_{lim}}{z_{lim} f_{yd}} + A_{sc}
+\end{equation}
+
+As Equações (\ref{eq:AsNegativoAreasAsc}) e (\ref{eq:AsNegativoAreasAst}) são válidas, se a tensão normal na armadura inferior e a tensão normal na armadura superior, forem iguais à tensão de cedência - condição fixada inicialmente.\\
+
+Havendo proporcionalidade entre as extensões de tração e de compressão no diagrama de deformações, pela regra de três simples, pode-se determinar um limite para qual o valor da extensão na armadura de compressão $\varepsilon_{sc}$, é igual ao valor da extensão de cedência $\varepsilon_{yd}$, através da seguinte relação,
+\begin{equation}\label{eq:relacaoXsobrea}
+    \frac{\varepsilon_{cu3}}{X} = \frac{\varepsilon_{sc}}{X-a} \Leftrightarrow \frac{a}{X} = 1 - \frac{\varepsilon_{sc}}{\varepsilon_{cu3}}
+\end{equation}
+que, para $\varepsilon_{cu3}=\SI{3.5}{\permil}$ e $\varepsilon_{sc}=\varepsilon_{yd}=\SI{1.739}{\permil}$ ou $\SI{2.174}{\permil}$, consoante se trate de aço A400 ou A500, conduz a $a/X=0{,}503$ ou $0{,}379$, respetivamente. Valores superiores a $0.503$ ou $0.379$ não são assim admissíveis, pois originam extensões na armadura de compressão de valor inferior ao valor da extensão de cedência. Substituindo $X$ por $0.45d$, vem
+\begin{equation}\label{eq:a_sobre_d}
+    \frac{a}{d} <  
+    \left\{
+        \begin{array}{l}
+            0,226 \Leftarrow \text{ classe } A400\\
+            0.171 \Leftarrow  \text{ classe } A500
+        \end{array}
+    \right.
+\end{equation}
+
+Para valores de $\frac{a}{d}$ superiores aos indicados na Inequação (\ref{eq:a_sobre_d}), uma correção deve ser feita sobre o valor da tensão da armadura de compressão $\sigma_{sc}$. A Equação (\ref{eq:relacaoXsobrea}) é resolvida em ordem a $\varepsilon_{sc}$ e assim $\sigma_{sc} = E_s \times \varepsilon_{sc} < f_{yd}$.\\
+
+Deste modo, as Equações \ref{eq:AsNegativoAreasAsc} e \ref{eq:AsNegativoAreasAst}, devem ser reestabelecidas, considerando na Equação ($\ref{eq:AsNegativoSistema}$) as tensões normais nas armaduras escritas em função de $\sigma_{st} = f_{yd}$ e $\sigma_{sc} \neq f_{yd}$. Procedendo às respetivas resoluções ou simplificações, à semelhança das manipulações feitas em (\ref{eq:primeiraEquaArmaCompr}) e  (\ref{eq:segundaEquaArmaCompr}) vem
+\begin{equation}\label{eq:AsNegativoAreasAscsigma}
+    A_{sc} = \frac{M_{Ed} - M_{lim}}{(d-a) \sigma_{sc}}
+\end{equation}
+
+\begin{equation}\label{eq:AsNegativoAreasAstsigma}
+    A_{st} = \frac{M_{lim}}{z_{lim} \sigma_{st}} + A_{sc} \frac{\sigma_{sc}}{\sigma_{st}}
+\end{equation}
+
+Assim, quando $\frac{a}{d}  > 0.226$ ou $0.171$, consoante a classe de aço seja A400 ou A500,  determina-se $\varepsilon_{sc}$ através da Equação (\ref{eq:relacaoXsobrea}), a seguir determina-se $\sigma_{sc}$ através da Equação ($\ref{eq:bilinear}$), e finalmente com as Equações (\ref{eq:AsNegativoAreasAscsigma}) e (\ref{eq:AsNegativoAreasAstsigma}) as áreas de aço.\\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsubsection{Secção duplamente armada - Momento resistente}\label{sec:SDA_MR}
+Dadas: (1) as armaduras, inferior $A_{st}$ e superior $A_{sc}$; (2) as dimensões da secção em betão armado, nomeadamente, a largura $b$ e a altura $h$; (3) os posicionamentos das armaduras, nomeadamente, a altura útil da armadura inferior $d$ e a altura útil da armadura superior  \underline{$a$}; (4) as tensões de dimensionamento do aço $f_{yd}$ e do betão $f_{cd}$ para determinar o \underline{momento resistente}, inicialmente é admitido que a armadura inferior e a armadura superior se encontram em plena cedência.\\
+
+Com a primeira Equação (\ref{eq:primeiraEquaArmaCompr}) resolvida em ordem a $X$, vem,
+\begin{equation}\label{eq:XarmaduraInfeSup}
+    X = (A_{st} - A_{sc}) \frac{1}{0.8 b} \frac{f_{yd}}{f_{cd}}
+\end{equation}
+
+Caso os limites de cedência sejam satisfeitos, 
+\begin{equation}\label{eq:AsInfLimiteCedencia}
+    \frac{X}{d} <  
+    \left\{
+        \begin{array}{l}
+            0,668 \Leftarrow \text{ classe } A400\\
+            0.617 \Leftarrow  \text{ classe } A500
+        \end{array}
+    \right.
+\end{equation}
+para a armadura inferior e
+\begin{equation}\label{eq:AsSupLimiteCedencia}
+    \frac{a}{X} <  
+    \left\{
+        \begin{array}{l}
+            0,503 \Leftarrow \text{ classe } A400\\
+            0.379 \Leftarrow  \text{ classe } A500
+        \end{array}
+    \right.
+\end{equation}
+para a armadura superior, então a Equação (\ref{eq:XarmaduraInfeSup}) é válida e o momento resistente é obtido através da segunda Equação (\ref{eq:AsNegativoSistema}).\\
+
+Se uma ou ambas as armaduras não atingirem a cedência, o eixo neutro é determinado pelo equilíbrio das forças internas, usando as tensões efetivas correspondentes à compatibilidade de deformações. Na aplicação, a pesquisa inicial localiza intervalos com mudança de sinal do residual e a raiz é refinada por bisseção, sem impor incrementos fixos de $1$ cm. O procedimento é o seguinte:
+
 \begin{enumerate}
-    \item Geometria da secção:\\\\
-    $b$ - Largura em \SI{}{mm};\\\\
-    $h$ - Altura em \SI{}{mm};\\\\
-    $l$ - Comprimento real em \SI{}{mm}.
-    \item Condições de apoio:\\\\
-    Para definir o coeficiente $\beta$ é necessário definir o tipo de ligação existente no topo e na base do pilar.
-    \item Propriedades dos Materiais: \\\\
-    $f_{ck}$ - Valor característico da tensão de rotura do betão à compressão aos 28 dias de idade em \SI{}{MPa};\\\\ 
-    $f_{yk}$ - Valor característico da tensão de cedência à tração do aço das armaduras para betão armado em \SI{}{MPa};\\\\ 
-    $c_{nom}$ - Recobrimento nominal em \SI{}{mm}.
-    \item Esforços de cálculo:\\\\
-    $N_{Ed}$ - Valor  de cálculo do esforço normal atuante (tração ou compressão) em \SI{}{kN};\\\\
-    $M_{Ed}$ - Valor  de cálculo do momento fletor atuante em \SI{}{kNm};\\\\
-    $M_{0Ed}$ - Valor do momento fletor de primeira ordem, incluindo o efeito de imperfeições em \SI{}{kNm};\\\\
-    $M_{2}$ - Valor do momento nominal de segunda ordem em \SI{}{kNm}.\\
-    \item Fluência:\\\\
-    Coeficiente de fluência efetivo $\varphi_{ef}$.
-\end{enumerate}
-Nota: o valor do módulo de elasticidade e/ou de outras constantes são estáticas no algoritmo.
-
-\subsubsection{Procedimento de Cálculo}
-Antes do dimensionamento da secção do pilar em betão armado é verificada a sua estabilidade.
-
-\subsubsubsection{Parâmetros de cálculo}
-Determinar $f_{cd}$ e $f_{yd}$ e converter os esforços para unidades consistentes (N, mm).
-
-\subsubsubsection{Análise da esbelteza}
-\begin{enumerate}
-    \item Comprimento de Encurvadura - $l_0$: \\\\
-    Determinar por,
-    \begin{equation}
-        l_0 = \beta \cdot l
-    \end{equation}
-    onde $\beta$ depende das condições de apoio, e.g.:\\\\
-    $\beta=0.7$ para uma apoio encastrado-encastrado;\\\\
-    $\beta=2.0$ para uma consola.
-    \item Esbelteza - $\lambda$:\\\\
-    Calcular o raio de giração,
-    \begin{equation}
-        i = h / \sqrt{12}
-    \end{equation}
-    e a esbelteza,
-    \begin{equation}
-        \lambda = l_0 / i
-    \end{equation}
-    O valor de $l_0$, para elementos isolados, pode ser determinado utilizando o ábaco apresentado na Figura \ref{fig:esquema_pilar} ou figura 5.7 da EC2-1-1.
-    \item Esbelteza limite - $\lambda_{lim}$ \cite{EN1992,CachimBases}:
-    \begin{equation}
-        \lambda_{lim} = \frac{20 \cdot A \cdot B \cdot C}{\sqrt{n}}
-    \end{equation}
-    onde,
-    \\ $n = N_{Ed} / (A_c f_{cd})$
-    \\ $A = 1/(1+0.2\varphi_{ef})$
-    \\ $B=1.1$
-    \\ $C=0.7$
+	\item Definir o intervalo admissível $a<X<d$ para o eixo neutro. Avaliar a função de equilíbrio em pontos desse intervalo, procurando subintervalos em que o residual muda de sinal.
+	\item Determinar $\sigma_{st}$
+			\begin{equation}\label{eq:duplArmDimSigma_ST}
+   				\sigma_{st} = \min\left(E_s \varepsilon_{cu3} \frac{d-X}{X},\, f_{yd}\right) 
+			\end{equation}
+	\item Determinar $\sigma_{sc}$
+			\begin{equation}\label{eq:duplArmDimSigma_SC}
+    				\sigma_{sc} = \min\left(E_s \varepsilon_{cu3} \frac{X-a}{X},\, f_{yd}\right)
+			\end{equation}
+	\item Determinar $F_{st}$
+			\begin{equation}\label{eq:duplArmDimF_ST}
+    				F_{st} = \sigma_{st} A_{st}
+			\end{equation}
+	\item Determinar $F_{sc}$
+			\begin{equation}\label{eq:duplArmDimF_SC}
+    				F_{sc} = \sigma_{sc} A_{sc}
+			\end{equation}
+	\item Determinar $F_{c}$
+			\begin{equation}\label{eq:duplArmDimF_C}
+    				F_{c} = 0.8 X b f_{cd}
+			\end{equation}
+	\item Avaliar o residual $R(X)=F_{st}-F_{sc}-F_c$, em unidades coerentes, e localizar as mudanças de sinal no intervalo admissível.
+	\item Refinar por bisseção os intervalos que contêm uma raiz de $R(X)$, até cumprir a tolerância de equilíbrio ou a precisão estabelecida para $X$. Se não existir solução admissível, o procedimento assinala essa situação.
+	\item Determinar $M_{Rd}$ a partir das resultantes equilibradas, pela segunda igualdade da Equação (\ref{eq:AsNegativoSistema}), e apresentar o resultado juntamente com o estado de tensão das armaduras.
 \end{enumerate}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1\textwidth]{Figuras/esquema_pilar_encurvadura.png}
-    \caption{Esquema do comprimento de encurvadura para diferentes condições de apoio \cite{EN1992}.}
-    \label{fig:esquema_pilar}
+\subsubsubsection{Conclusão - Flexão simples}\label{sec:ConclusaoFS}
+Tendo em conta a flexão simples em secções retangulares em betão armado, são apresentados, nas Figuras \ref{fig:fluxo_D_FS_SA} e \ref{fig:fluxo_D_FS_DA}, os fluxogramas da sequência de cálculos para um dimensionamento, tanto em secções simplesmente armadas com duplamente armadas. Idem nas Figuras \ref{fig:fluxo_R_FS_SA} e \ref{fig:fluxo_R_FS_DA} para o cálculo da resistência. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Fluxograma 1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\input{fluxogramaDimFlexSimplSimplArmada.tex}
+\caption{Fluxograma - Dimensionamento em flexão simples - secção simplesmente armada ($A_{s}$)}
+\label{fig:fluxo_D_FS_SA}
 \end{figure}
 
-\subsubsubsection{Cálculo do momento fletor - $M_{Ed}$}
-Inicialmente $M_{Ed}$ é igual a $M_{0Ed}$.
-Se $\lambda > \lambda_{lim}$, i.e., se se tratar de um pilar esbelto, calcular os efeitos de segunda ordem pelo método da curvatura nominal, i.e., calcular,
-\begin{enumerate}
-    \item a curvatura,
-    \begin{equation}
-        \frac{1}{r} = K_r \cdot K_{\varphi} \cdot \frac{1}{r_0}
-    \end{equation}
-    \item a excentricidade de segunda ordem,
-    \begin{equation}
-        e_2 = \frac{1}{r} \cdot l_0^2 \cdot \frac{1}{c}
-    \end{equation}
-    \item o momento adicional,
-    \begin{equation}
-        M_2 = N_{Ed} \cdot e_2
-    \end{equation}
-    \item e atualizar  o seu valor,
-    \begin{equation}
-        M_{Ed} = M_{0Ed} + M_2
-    \end{equation}
-\end{enumerate}
-
-\subsubsubsection{Dimensionamento da armadura}
-Com os esforços finais, $N_{Ed}$ e $M_{Ed}$, o método numérico procura, através de um processo iterativo de equilíbrio da secção, uma área de aço para betão $A_s$, tal que:
-\begin{itemize}
-    \item $N_{Rd} = N_{Ed}$ (equilíbrio axial)
-    \item e $M_{Rd} \ge M_{Ed}$ (resistência em flexão composta).
-\end{itemize}
-
-\subsubsubsection{Seleção da armadura}
-A solução final deve respeitar os limites de armadura mínima e máxima estabelecidos, dados por:
-\begin{equation}
-    A_{s,min} = \max\left(0.10 \frac{N_{Ed}}{f_{yd}};\, 0.002 A_c\right)
-\end{equation}
-\begin{equation}
-    A_{s,max} = 0.04 A_c
-\end{equation}
-A área de armadura requerida é assim definida por:
-\begin{equation}
-    A_{s,req} = \max(A_s;\, A_{s,min})
-\end{equation}
-com $A_{s,req} \le A_{s,max}$. Por fim, a armadura deve ser disposta de forma simétrica na secção.
-
-\subsection{Sapata isolada e centrada}
-Este modelo aplica-se a sapatas de betão armado, de base retangular, suportando um pilar centrado. O procedimento divide-se em duas fases iterativas que a seguir se apresentam - dimensionamento geotécnico (SLS) e dimensionamento estrutural (ELU).
-
-\subsubsection{Dimensionamento geotécnico - SLS}
-O objetivo é determinar as dimensões em planta, $a$ e $b$, da sapata de maneira a satisfazer a tensão do solo.
-
-\subsubsubsection{Cálculo dos esforços}
-Converter os esforços dos ELU para os dos SLS, dividindo-os por um coeficiente médio, 
-\begin{equation}
-    \gamma_{G,avg} \approx 1.4
-\end{equation}
-
-\subsubsubsection{Ciclo iterativo para a  determinação das dimensões -  $a$ e $b$}
-\begin{enumerate}
-    \item Inicialmente estimar a área da sapata através do valor de $\sigma_{adm}$.
-    \item Em cada iteração, adicionar o peso próprio da sapata às cargas, para determinar a carga total $N_{total}$.
-    \item Calcular a excentricidade,
-    \begin{equation}
-        e = \frac{M_k}{N_{total}}
-    \end{equation}
-    \item Calcular as tensões no solo,
-    \begin{equation}
-        \sigma_{max,min} = \frac{N_{total}}{a \cdot b} \cdot \left(1 \pm \frac{6 \cdot e}{b}\right)
-    \end{equation}
-    \item O ciclo termina quando,
-    \begin{equation}
-        \sigma_{max} \le \sigma_{adm}
-    \end{equation}
-    e
-    \begin{equation}
-        \sigma_{min} \ge 0
-    \end{equation}
-    sem levantamento, e
-    \begin{equation}
-        e \le \frac{b}{6}
-    \end{equation}
-\end{enumerate}
-
-\subsubsection{Dimensionamento estrutural - ELU}
-Com a geometria definida na fase anterior, determinar a altura e a armadura da sapata.
-
-\subsubsubsection{Tensão de cálculo}
-Calcular
-\begin{equation}
-    \sigma_{Ed} = \frac{N_{Ed}}{a \cdot b}
-\end{equation}
-considerando uma distribuição uniforme.
-
-\subsubsubsection{Altura da sapata - Punçoamento}
-A altura da sapata é determinada iterativamente para resistir ao punçoamento sem armadura específica:
-\begin{enumerate}
-    \item Incrementar a altura útil $d$, ver \ref{fig:esquema_puncoamento}.
-    \item Calcular o esforço atuante,
-    \begin{equation}
-        V_{Ed,pun} = N_{Ed} - \sigma_{Ed} \cdot A_{crit}
-    \end{equation}
-    \item Calcular a resistência $V_{Rd,c}$ do betão.
-    \item A altura é válida quando,
-    \begin{equation}
-        V_{Rd,c} > V_{Ed,pun}
-    \end{equation}
-\end{enumerate}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.6\textwidth]{Figuras/esquema_puncoamento.png}
-    \caption{Perímetro de controlo crítico para a verificação ao punçoamento \cite{EN1992}}
-    \label{fig:esquema_puncoamento}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Fluxograma 2
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\input{fluxogramaDimFlexSimplDuplArmada.tex}
+\caption{Fluxograma - Dimensionamento em flexão simples - secção duplamente armada ($A_{st}$ e $A_{sc}$)}
+\label{fig:fluxo_D_FS_DA}
+\end{figure}
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Fluxograma 3 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\input{fluxogramaResistenciaFlexSimplSimplArmada.tex}
+\caption{Fluxograma - Resistência em flexão simples - secção simplesmente armada ($M_{Rd}$)}
+\label{fig:fluxo_R_FS_SA}
 \end{figure}
 
-\subsubsubsection{Armaduras de flexão}
-A sapata é calculada como consolas nas direções x e y. O momento nas faces do pilar é calculado, e de  seguida é dimensionada a armadura inferior, $A_{s,x}$ e $A_{s,y}$, usando o modelo de flexão simples.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Fluxograma 4
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\input{fluxogramaResistenciaFlexSimplDuplArmada.tex}
+\caption{Fluxograma - Resistência em flexão simples - secção duplamente armada ($M_{Rd}$)}
+\label{fig:fluxo_R_FS_DA}
+\end{figure}
 
-\subsection{Métodos de otimização das armaduras}
-Os modelos de otimização das armaduras são aplicados após o dimensionamento de vigas, pilares e sapatas. Os modelos permitem o cálculo da área de aço para betão $A_{s,req}$, através de algoritmos que respeitam as regras de pormenorização da EC2-1-1. Cada um dos modelos corresponde a um tipo de elemento.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Modelo de cálculo para secções retangulares de betão armado por ELU - Flexão composta com compressão}\label{sec:MN}
 
-\subsection{Otimização de armadura longitudinal (Modelo 1: Vigas e Pilares)}
+Apresenta-se a seguir o dimensionamento de uma secção em betão armado, em flexão composta com compressão, dadas: (1) as dimensões da secção em betão armado, nomeadamente, a largura $b$ e a altura $h$; (2) o posicionamento das armaduras, nomeadamente, a altura útil da armadura inferior $d$ e a altura útil da armadura superior  \underline{$a$}; (3) as tensões de dimensionamento do aço $f_{yd}$ e do betão $f_{cd}$; e (4) os esforços, nomeadamente, o momento fletor e o esforço normal de compressão, $M_{Ed}$ e $N_{Ed}$, respetivamente.\\
 
-O Modelo 1 aplica-se a vigas e pilares, baseando-se na otimização por \emph{barras discretas}. O objetivo é encontrar a combinação de varões comerciais (e.g., $4\phi16$) cuja área total $A_{s,\text{prov}}$ seja a mais próxima possível (por excesso) de $A_{s,\text{req}}$, respeitando os espaçamentos mínimos regulamentares.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsubsection{Dimensionamento}\label{sec:SDA_FC}
 
-\subsubsection{Dados de entrada}
-\begin{itemize}
-\item $A_{s,\text{req}}$: área teórica necessária [\si{cm^2}].
-\item $l_d$: largura disponível para armadura:
-\begin{equation}
-l_d = b - 2(c_\text{nom} + \phi_\text{estribo}).
-\end{equation}
-\end{itemize}
+O dimensionamento de secções retangulares em flexão composta com compressão exige o equilíbrio entre o esforço axial $N_{Ed}$ e o momento fletor $M_{Ed}$, juntamente com a compatibilidade das extensões. Neste modelo, $N_{Ed}$ é tomado positivo em compressão.\\
 
-\subsubsection{Verificação de espaçamento mínimo}
-O espaçamento horizontal mínimo é:
-\begin{equation}
-s_h \geq \max(\phi_\text{long}; 20\,\si{mm}).
-\label{eq:sh_min}
-\end{equation}
+A pesquisa da profundidade do eixo neutro considera as áreas requeridas nas duas faces, que não têm de ser iguais. O procedimento restringe-se ao domínio $a<X<h$ e separa o caso $X<d$, em que a armadura da face oposta está tracionada, do caso $X>d$, em que está comprimida. Os pontos singulares são excluídos. Seguem-se as expressões utilizadas na avaliação de cada valor admissível de $X$. As equações seguintes pressupõem unidades coerentes; se as tensões forem expressas em MPa, as áreas em $\mathrm{cm}^2$ e as forças em kN, aplica-se na substituição numérica a conversão $1\;\mathrm{MPa}=0{,}1\;\mathrm{kN/cm}^2$.
 
-\subsubsection{Geração e seleção de combinações}
-O algoritmo gera combinações de varões comerciais por pares:
-\begin{itemize}
-\item \textbf{Vigas}: de 1 a 4 pares ($\phi$ único ou misto simétrico).
-\item \textbf{Pilares}: mínimo 2 pares (garantindo simetria nas 4 faces).
-\end{itemize}
-
-De entre as combinações que satisfazem $A_{s,\text{prov}} \geq A_{s,\text{req}}$ e \eqref{eq:sh_min}, seleciona-se a de menor $A_{s,\text{prov}}$.
-
-\subsection{Otimização de armadura distribuída (Modelo 2: Sapatas)}
-
-Nas sapatas, a armadura é calculada por metro linear de largura (e.g., $\phi12@150$\si{mm}). O objetivo é minimizar a taxa de armadura $A_{s,\text{prov}}/m$.
-
-\subsubsection{Dados de entrada}
-\begin{itemize}
-\item $A_{s,\text{req}}$: área necessária por metro [\si{cm^2/m}].
-\item $l$: largura da faixa de cálculo (por defeito, $1\,\si{m}$).
-\end{itemize}
-
-\subsubsection{Algoritmo}
 \begin{enumerate}
-\item Iterar diâmetros comerciais ($\phi10$, $\phi12$, $\phi16$, ...).
-\item Para cada $\phi$, calcular $n = \lceil A_{s,\text{req}}/A_\phi \rceil$.
-\item Verificar se $n$ varões cabem em $1\,\si{m}$ respeitando espaçamentos.
-\item Selecionar combinação com menor $A_{s,\text{prov}}$.
-\item Converter em espaçamento: $s = \lfloor 1000/n \rfloor$\si{mm}.
+  \item Determinar a excentricidade de um sistema equivalente de forças\\
+  \begin{equation}\label{eq:exc.F.C}
+      e = \frac{M_{Ed}}{N_{Ed}}
+  \end{equation}
+  \item Considerar um valor admissível para a profundidade do eixo neutro, com $a<X<h$ e $X\neq d$.
+  \item Determinar o valor das extensões em ambas as armaduras\\
+  \begin{equation}\label{eq:ext.F.C}
+       \begin{aligned}
+            &\varepsilon_{sc} = \varepsilon_{cu3} \left(1 - \frac{a}{X}\right)\\
+            &\varepsilon_{st} = \varepsilon_{cu3} \left(\frac{d}{X}-1\right)
+        \end{aligned}
+  \end{equation}
+  \item Determinar os módulos das tensões $\sigma_{sc}$ e $\sigma_{st}$ pelo diagrama elástico-perfeitamente plástico do aço, através da Equação (\ref{eq:bilinear}). A natureza de tração ou compressão da face oposta é identificada pelo sinal da extensão $\varepsilon_{st}$.
+  \item Corrigir a tensão da face comprimida, descontando a parcela de betão substituída pela armadura. Para distinguir a tensão efetiva do aço da contribuição resistente adicional, escreve-se:
+  \begin{equation}\label{eq:SigmaScCorr}
+      \sigma_{sc}^{*}=\sigma_{sc}-f_{cd}.
+  \end{equation}
+  
+  \item Determinar $A_{sc}$ pelo equilíbrio de momentos em torno do centro de gravidade da armadura da face oposta. Um valor negativo não é aceite automaticamente como área nula: o candidato é considerado não admissível, sendo procurada a fronteira $A_{sc}=0$ quando existe.\\
+
+ \begin{equation}\label{eq:equilibrio_momentos_pilar}
+     N_{Ed} \left(e+d-\frac{h}{2}\right) = f_{cd} b\,(0{,}8 X)\,(d-0{,}4X) + \sigma_{sc}^{*} A_{sc} (d-a)
+  \end{equation}
+  
+vindo,
+
+
+  \begin{equation}\label{eq:A_scFC}
+      A_{sc} = \frac{N_{Ed} (e+d-h/2)-F_c(d-0{,}4X)}{\sigma_{sc}^{*}(d-a)},\qquad F_c=0{,}8f_{cd}bX
+  \end{equation}
+
+  \item Determinar $A_{st}$ pelo equilíbrio axial, distinguindo a tração da compressão na face oposta. Introduz-se $s=+1$ para $X<d$ (tração) e $s=-1$ para $X>d$ (compressão). As tensões $\sigma_{st}$ são aqui tomadas em módulo:
+
+ \begin{equation}\label{eq:N_edFC}
+      N_{Ed}=F_c+\sigma_{sc}^{*}A_{sc}-s\,\sigma_{st}A_{st}
+  \end{equation}
+
+vindo,
+
+\begin{equation}\label{eq:A_stFC}
+      A_{st}=\frac{F_c+\sigma_{sc}^{*}A_{sc}-N_{Ed}}{s\,\sigma_{st}}
+  \end{equation}
+
+A equação axial subtrai a força da face oposta quando esta está tracionada e soma-a quando está comprimida. Quando $X=d$, a tensão desta armadura é nula e a expressão de $A_{st}$ torna-se singular.
+
+  \item Determinar a soma das áreas 
+  \begin{equation}\label{eq:As_SomaFC}
+      A_s = A_{st} + A_{sc}
+  \end{equation}
+	\item Imprimir o valor de $A_{st}$ e $A_{sc}$
 \end{enumerate}
+Na implementação, a pesquisa de $X$ não se reduz a aumentos e diminuições sucessivas de um passo fixo. O domínio admissível é dividido pelos pontos em que as armaduras iniciam a cedência ou a expressão muda de ramo, bem como pelas posições em que uma tensão corrigida ou a tensão da face oposta se anulam. A avaliação inicial permite localizar intervalos com áreas admissíveis e as fronteiras $A_{sc}=0$ e $A_{st}=0$; estas últimas são refinadas por bisseção. Os mínimos interiores de $A_s(X)$ são refinados pelo método da secção áurea. Entre os candidatos com áreas não negativas, escolhe-se o que apresenta menor $A_s$, usando $X$ como critério de desempate. Esta minimização diz respeito às áreas requeridas no modelo da secção, não à escolha de uma combinação discreta de varões. A formulação pressupõe os esforços de cálculo já conhecidos e não inclui uma análise global dos efeitos de segunda ordem.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Fluxograma 5
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\input{fluxogramaDimensionamentoPilarFlexaoComposta}
+\caption{Fluxograma - Dimensionamento de secções retangulares de pilares em flexão composta com compressão.}
+\label{fig:fluxo_D_FC}
+\end{figure}

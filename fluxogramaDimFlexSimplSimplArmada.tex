@@ -1,0 +1,33 @@
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1cm and 1cm,
+    box/.style={
+        rectangle,
+        draw,
+        minimum width=4cm,
+        minimum height=1cm,
+        align=center
+    }
+]
+% nível 1
+\node[box] (fs) {Flexão simples\\Dimensionamento\\Simplesmente Armada\\Dados: $b$, $h$, $d$, $a$, $f_{cd}$, $f_{yd}$ e $M_{Ed}$};
+% Nível 2
+\node[box, below=of fs] (mu) {$\mu \le 0.5$ (\ref{eq:discriminante})};
+\node[box, right=of mu] (exit) {Sem solução};
+% Nível 3
+\node[box, below=of mu] (As) {$A_s$ (\ref{eq:resolventeAs})};
+% Nível 4
+\node[box, below=of As] (X_sobre_d) {$\frac{X}{d} \le  0.45$ (\ref{eq:XR})};
+% Nível 5
+\node[box, below right=of X_sobre_d] (As_Duplo) {Duplamente Armada};
+\node[fill=white, font=\small\bfseries] at (As_Duplo.north) {Continua};
+\node[box, below left=of X_sobre_d] (print) {Imprimir $A_s$};
+% Ligações
+\draw[->] (fs) -- (mu);
+\draw[->] (mu) -- node[midway,above]{sim} (As);
+\draw[->] (mu) -- node[midway,above]{não}(exit);
+\draw[->] (As) -- (X_sobre_d);
+\draw[->] (X_sobre_d) -- node[midway,above]{sim} (print);
+\draw[->] (X_sobre_d) -- node[midway,above]{não} (As_Duplo);
+\end{tikzpicture}
+\end{center}

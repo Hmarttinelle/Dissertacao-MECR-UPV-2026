@@ -1,0 +1,30 @@
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1cm and 1cm,
+    box/.style={
+        rectangle,
+        draw,
+        minimum width=3cm,
+        minimum height=1cm,
+        align=center
+    }
+]
+% nível 1
+\node[box] (fs) {Flexão simples\\Resistência\\Duplamente Armada\\Dados: $b$, $h$, $d$, $a$, $f_{cd}$, $f_{yd}$, $A_{st}$ e $A_{sc}$};
+% Nível 2
+\node[box, below=of fs] (X_sobre_d) {$X$ (\ref{eq:XarmaduraInfeSup}) \\ $\frac{X}{d} \le 0.668 | 0.617 \; : \; A400 | A500$  (\ref{eq:AsInfLimiteCedencia}) \\ $\frac{a}{X} \le 0.503 | 0.379 \; : \; A400 | A500$ (\ref{eq:AsSupLimiteCedencia}) }; 
+% Nível 3
+\node[box, below left=of X_sobre_d] (Mrd) {$M_{Rd}$\\(\ref{eq:AsNegativoSistema})};
+\node[box, below right=of X_sobre_d] (X_iterativo) {X\\Iterativamente}; 
+% Nível 4
+\node[box, below =of  Mrd] (print) {Apresentar $M_{Rd}$\\verificar $X/d$};
+\node[box, below=of  X_iterativo] (processoIter) {$M_{Rd}$\\Método Iterativo\\com\\(\ref{eq:duplArmDimSigma_ST}) a (\ref{eq:duplArmDimF_C})};
+% Ligações
+\draw[->] (fs) -- (X_sobre_d);
+\draw[->] (X_sobre_d) -- node[midway,above]{sim} (Mrd);
+\draw[->] (Mrd) -- (print);
+\draw[->] (X_sobre_d) -- node[midway,above]{não} (X_iterativo);
+\draw[->] (X_iterativo) -- (processoIter);
+\draw[->] (processoIter) -- (print);
+\end{tikzpicture}
+\end{center}

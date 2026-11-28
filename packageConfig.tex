@@ -15,9 +15,20 @@
 %Texto cor
 \usepackage{xcolor}
 
-%Bibliografia
-\usepackage[backend=biber, style=numeric, sorting=ynt]{biblatex}
+% Bibliografia segundo APA 7.ª edição
+\usepackage{siunitx}
+\usepackage[
+    backend=biber,
+    style=apa,
+    sorting=nyt,
+    sortcites=true
+]{biblatex}
+\DefineBibliographyStrings{portuguese}{jourarticle = {Artigo de Periódico}}
+
+\DeclareLanguageMapping{portuguese}{portuguese-apa}
+
 \addbibresource{G_RefBiblio.bib}
+
 \usepackage{csquotes}
 
 %Configuração da página
@@ -33,6 +44,8 @@
 \usepackage{graphicx}
 \usepackage[export]{adjustbox}
 \usepackage{siunitx}
+\sisetup{per-mode=symbol}
+\sisetup{per-mode=symbol}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -51,7 +64,7 @@
 
 % --- PACOTE TIKZ PARA DESENHOS VETORIAIS ---
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc, patterns}
+\usetikzlibrary{arrows.meta, positioning, calc, patterns, shapes.geometric}
 
 % --- INÍCIO: PACOTE E ESTILOS DE CÓDIGO (Listings) ---
 \usepackage{listings} % Pacote principal para o código
@@ -98,7 +111,7 @@
     language=Bash, % Um truque para highlighting básico (trata # como comentário)
     backgroundcolor=\color{backcolour},   
     commentstyle=\color{codegreen},
-    keywordstyle=\color{blue}, % Keywords em azul
+    keywordstyle=\color{black}, 
     stringstyle=\color{codepurple},
     basicstyle=\ttfamily\footnotesize,
     breakatwhitespace=true,         
@@ -117,6 +130,7 @@
 
 % --- PACOTE PARA TABELAS ---
 \usepackage{booktabs}
+\usepackage{longtable}
 
 %Paginação
 \usepackage{fancyhdr}
@@ -148,13 +162,19 @@
 % --- INÍCIO: PACOTE DE HYPERLINKS (DEVE SER DOS ÚLTIMOS A CARREGAR) ---
 \usepackage[
     colorlinks=true,    % Usa cores em vez de caixas
-    linkcolor=blue,     % Cor para links internos (Índice, figuras)
-    citecolor=blue,     % Cor para links de bibliografia
-    urlcolor=blue,      % Cor para URLs
+    linkcolor=black,     % Cor para links internos (Índice, figuras)
+    citecolor=black,     % Cor para links de bibliografia
+    urlcolor=black,      % Cor para URLs
     bookmarks=true,       % Cria marcadores no PDF
     bookmarksopen=true,   % Abre os marcadores por defeito
     pdfpagemode=UseOutlines % Mostra os marcadores em vez de miniaturas
 ]{hyperref}
+\hypersetup{
+  pdftitle={Análise e dimensionamento de secções em betão armado},
+  pdfauthor={Helder Marttinelle Dias da Silva},
+  pdfsubject={Dissertação — Mestrado em Engenharia de Construção e Reabilitação},
+  pdfkeywords={Betão armado, Eurocódigo 2, Vigas, Pilares}
+}
 % --- FIM DO PACOTE DE HYPERLINKS ---
 
 %Colocar a numeração da secção à esquerda da numeração das equações, tabelas e figuras
